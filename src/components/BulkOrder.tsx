@@ -4,6 +4,8 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { trackWhatsAppClick } from "@/lib/metaPixel";
+
 
 export default function BulkOrder() {
   const benefits = [
@@ -109,6 +111,9 @@ function EnquiryForm() {
     
     // WhatsApp URL (using primary number +91 98687 05995)
     const whatsappUrl = `https://wa.me/919868705995?text=${encodedText}`;
+
+    // Track the WhatsApp click event before opening
+    trackWhatsAppClick();
 
     // Open WhatsApp in a new tab/window
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
@@ -240,6 +245,7 @@ function EnquiryForm() {
           href="https://wa.me/919868705995?text=Hello%2C%20I%20am%20interested%20in%20making%20a%20bulk%20enquiry%20with%20The%20Sitting%20Company."
           target="_blank"
           rel="noopener noreferrer"
+          onClick={trackWhatsAppClick}
           className="py-2 px-4 bg-[#25D366] text-white font-dmsans uppercase tracking-widest text-[10px] font-bold hover:bg-[#1ebd59] transition-all duration-300 flex items-center gap-2 rounded-sm shadow"
         >
           <div className="relative w-4 h-4">

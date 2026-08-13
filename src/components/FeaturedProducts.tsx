@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { products, Product } from "@/data/products";
+import { trackAmazonClick, trackFlipkartClick } from "@/lib/metaPixel";
+
 
 // Build the unique categories list from actual products
 function getUniqueCategories(prods: Product[]) {
@@ -177,6 +179,7 @@ export default function FeaturedProducts() {
                     <div className="grid grid-cols-2 gap-3 mt-6">
                       <Link
                         href={product.amazonLink || "#"}
+                        onClick={() => trackAmazonClick(String(product.id), product.name)}
                         className="group/btn flex items-center justify-center gap-2 py-2.5 glass border-0 hover:border hover:border-amber-500/40 hover:shadow-[0_0_16px_rgba(255,153,0,0.2)] transition-all duration-300 rounded-sm"
                       >
                         <span className="text-[9px] font-dmsans uppercase tracking-wider text-brand-grey group-hover/btn:text-amber-400 transition-colors duration-300 font-bold">
@@ -194,6 +197,7 @@ export default function FeaturedProducts() {
 
                       <Link
                         href={product.flipkartLink || "#"}
+                        onClick={() => trackFlipkartClick(String(product.id), product.name)}
                         className="group/btn flex items-center justify-center gap-2 py-2.5 glass border-0 hover:border hover:border-sky-500/40 hover:shadow-[0_0_16px_rgba(14,165,233,0.2)] transition-all duration-300 rounded-sm"
                       >
                         <span className="text-[9px] font-dmsans uppercase tracking-wider text-brand-grey group-hover/btn:text-sky-400 transition-colors duration-300 font-bold">

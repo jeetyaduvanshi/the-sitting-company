@@ -1,12 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { categories } from "@/data/categories";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import {
+  trackViewContent,
+  trackAmazonClick,
+  trackFlipkartClick,
+} from "@/lib/metaPixel";
+
 
 
 
@@ -32,7 +38,13 @@ function TagBadge({ tag }: { tag: string }) {
 }
 
 // ─── Product Card ─────────────────────────────────────────────────────────────
-function ProductCard({ product }: { product: Product }) {
+interface ProductCardProps {
+  product: Product;
+  onAmazonClick: () => void;
+  onFlipkartClick: () => void;
+}
+
+function ProductCard({ product, onAmazonClick, onFlipkartClick }: ProductCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -85,6 +97,7 @@ function ProductCard({ product }: { product: Product }) {
             href={product.amazonLink || "#"}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={onAmazonClick}
             className="flex-1 flex items-center justify-center gap-2 py-2.5 text-[11px] font-dmsans font-semibold uppercase tracking-widest bg-[#FF9900] text-brand-black hover:bg-[#FFB347] transition-colors duration-200"
           >
             <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -96,6 +109,7 @@ function ProductCard({ product }: { product: Product }) {
             href={product.flipkartLink || "#"}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={onFlipkartClick}
             className="flex-1 flex items-center justify-center gap-2 py-2.5 text-[11px] font-dmsans font-semibold uppercase tracking-widest bg-[#2874F0] text-white hover:bg-[#1a5dc7] transition-colors duration-200"
           >
             <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -180,6 +194,14 @@ export default function CategoryPageClient({
   // Falls back to static category image if no products loaded yet
   const heroImage = products.length > 0 ? products[0].image : fallbackImage;
 
+  // Ref to ensure ViewContent fires only once per category page load
+  const viewContentFiredRef = useRef(false);
+
+  useEffect(() => {
+    // Reset the guard whenever the category changes
+    viewContentFiredRef.current = false;
+  }, [categoryName]);
+
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
@@ -188,7 +210,15 @@ export default function CategoryPageClient({
         const res = await fetch(`/api/upload-chair?category=${encodeURIComponent(categoryName)}`);
         if (!res.ok) throw new Error("Failed to fetch products");
         const data = await res.json();
-        setProducts(Array.isArray(data) ? data : []);
+        const fetched: Product[] = Array.isArray(data) ? data : [];
+        setProducts(fetched);
+
+        // Fire ViewContent once after the first successful product load,
+        // representing the category/collection page being viewed.
+        if (fetched.length > 0 && !viewContentFiredRef.current) {
+          viewContentFiredRef.current = true;
+          trackViewContent(categoryName);
+        }
       } catch (err) {
         console.error(err);
         setError("Could not load products. Please try again.");
@@ -298,7 +328,12 @@ export default function CategoryPageClient({
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
             >
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onAmazonClick={() => trackAmazonClick(String(product.id), product.name)}
+                  onFlipkartClick={() => trackFlipkartClick(String(product.id), product.name)}
+                />
               ))}
             </motion.div>
           )}

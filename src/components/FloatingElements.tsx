@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { trackWhatsAppClick } from "@/lib/metaPixel";
+
 
 export default function FloatingElements() {
   return (
@@ -25,6 +27,7 @@ export default function FloatingElements() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Contact on WhatsApp"
+            onClick={trackWhatsAppClick}
             className="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-2xl hover:scale-105 transition-transform duration-300 overflow-hidden"
           >
             <div className="relative w-full h-full">

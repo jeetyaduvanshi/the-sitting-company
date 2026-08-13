@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Phone, Calendar, User, Clock, CheckCircle } from "lucide-react";
+import { trackLead } from "@/lib/metaPixel";
+
 
 export default function CallbackModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -55,6 +57,8 @@ export default function CallbackModal() {
       });
 
       if (res.ok) {
+        // Backend confirmed successful submission — fire Lead event
+        trackLead();
         setSuccess(true);
         setName("");
         setPhone("");
