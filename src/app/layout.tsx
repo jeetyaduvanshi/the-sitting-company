@@ -90,6 +90,7 @@ const jsonLd = {
 };
 
 import CallbackModal from "@/components/CallbackModal";
+import MetaPixel from "@/components/MetaPixel";
 
 export default function RootLayout({
   children,
@@ -108,6 +109,7 @@ export default function RootLayout({
         <div className="grain-overlay" />
         {children}
         <CallbackModal />
+        <MetaPixel />
       </body>
     </html>
   );

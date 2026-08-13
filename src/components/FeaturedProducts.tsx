@@ -85,9 +85,9 @@ export default function FeaturedProducts() {
           <span className="text-[11px] font-dmsans uppercase tracking-widest text-brand-gold font-bold mb-4">
             MOST LOVED CHAIRS
           </span>
-          <h2 className="font-cormorant text-4xl sm:text-5xl lg:text-6xl text-brand-white">
+          <h1 className="font-cormorant text-4xl sm:text-5xl lg:text-6xl text-brand-white">
             Our Most <span className="italic text-brand-cream font-normal">Loved Chairs</span>
-          </h2>
+          </h1>
         </div>
 
         {/* Category Filter Tabs */}
