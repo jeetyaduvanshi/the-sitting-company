@@ -10,144 +10,162 @@ interface Review {
   city: string;
 }
 
-export default function Testimonials() {
-  const reviews: Review[] = [
-    {
-      stars: 5,
-      text: "The Sovereign Lounge is the centerpiece of our home. It's not just a chair; it's a sculpture of pure comfort. Absolutely stellar workmanship.",
-      name: "Aarav Sharma",
-      city: "Mumbai",
-    },
-    {
-      stars: 5,
-      text: "Ordering 150 custom ergonomic chairs for our Bengaluru headquarters was seamless. The quality is exceptional and same-day delivery timelines were met.",
-      name: "Priyan Singh",
-      city: "Bengaluru",
-    },
-    {
-      stars: 5,
-      text: "The orthopedic lumbar alignment on the Aeron Pro completely relieved my workspace posture fatigue. An investment that pays off every single day.",
-      name: "Ananya Das",
-      city: "New Delhi",
-    },
-  ];
+const reviews: Review[] = [
+  {
+    stars: 5,
+    text: "The Sovereign Lounge is the centrepiece of our home. It's not just a chair — it's a sculpture of pure comfort. Absolutely stellar workmanship.",
+    name: "Aarav Sharma",
+    city: "Mumbai",
+  },
+  {
+    stars: 5,
+    text: "Ordered 150 custom ergonomic chairs for our Bengaluru HQ. The quality is exceptional, delivery was seamless, and the team was incredibly responsive.",
+    name: "Priyan Singh",
+    city: "Bengaluru",
+  },
+  {
+    stars: 5,
+    text: "The orthopedic lumbar alignment on the Aeron Pro completely relieved my workspace posture fatigue. An investment that pays off every single day.",
+    name: "Ananya Das",
+    city: "New Delhi",
+  },
+];
 
+const FadeUp = ({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 28 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
+
+export default function Testimonials() {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Auto-carousel timer for mobile viewports
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % reviews.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [reviews.length]);
+  }, []);
 
   return (
-    <section id="testimonials" className="py-28 px-6 md:px-12 bg-brand-card relative overflow-hidden">
-      {/* Ambient glow orbs */}
-      <div className="orb-gold absolute -top-20 -right-20 w-[400px] h-[400px] opacity-[0.06]" />
-      <div className="orb-gold absolute -bottom-20 -left-20 w-[400px] h-[400px] opacity-[0.05]" style={{ animationDelay: "3s" }} />
+    <section id="testimonials" className="tsc-section tsc-section--white">
+      <div className="tsc-container">
+        {/* Header */}
+        <FadeUp>
+          <div style={{ marginBottom: "3.5rem" }}>
+            <span
+              className="tsc-label tsc-label--amber"
+              style={{ display: "block", marginBottom: "0.75rem" }}
+            >
+              Testimonials
+            </span>
+            <h2 className="tsc-section-title">
+              What Customers <em>Say</em>
+            </h2>
+          </div>
+        </FadeUp>
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-20">
-          <span className="text-[11px] font-dmsans uppercase tracking-widest text-brand-gold font-bold block mb-4">
-            TESTIMONIALS
-          </span>
-          <h2 className="font-cormorant text-4xl sm:text-5xl lg:text-6xl text-brand-white">
-            What Our Customers Say
-          </h2>
-        </div>
-
-        {/* Desktop View: Glass Grid */}
-        <div className="hidden md:grid grid-cols-3 gap-8">
-          {reviews.map((review, index) => (
+        {/* Desktop: 3-col grid */}
+        <div className="tsc-testimonials-grid hidden-mobile">
+          {reviews.map((review, i) => (
             <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
+              key={i}
+              initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.15 }}
-              whileHover={{ y: -6 }}
-              className="glass-card p-8 md:p-10 rounded-sm flex flex-col justify-between h-[340px] shimmer-hover group"
+              transition={{ duration: 0.6, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="tsc-testimonial"
             >
               <div>
-                {/* Stars with gold glow */}
-                <div className="flex gap-1 text-brand-gold mb-6 text-sm drop-shadow-[0_0_6px_rgba(201,168,76,0.6)]">
-                  {Array.from({ length: review.stars }).map((_, i) => (
-                    <span key={i}>★</span>
+                <div className="tsc-testimonial__stars">
+                  {Array.from({ length: review.stars }).map((_, j) => (
+                    <span key={j}>★</span>
                   ))}
                 </div>
-                {/* Quote */}
-                <p className="font-cormorant italic text-lg leading-relaxed text-brand-cream line-clamp-4">
-                  {review.text}
-                </p>
+                <p className="tsc-testimonial__quote">&ldquo;{review.text}&rdquo;</p>
               </div>
-
-              {/* Divider and Author */}
-              <div className="mt-6 pt-6 border-t border-brand-divider flex flex-col group-hover:border-brand-gold/30 transition-colors duration-300">
-                <span className="font-dmsans text-sm font-bold text-brand-cream group-hover:text-brand-gold transition-colors duration-300">
-                  {review.name}
-                </span>
-                <span className="font-dmsans text-[11px] text-brand-grey uppercase tracking-widest mt-1">
-                  {review.city}
-                </span>
+              <div>
+                <div className="tsc-testimonial__divider" />
+                <p className="tsc-testimonial__name">{review.name}</p>
+                <p className="tsc-testimonial__city">{review.city}</p>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Mobile View: Animated Carousel with Dots */}
-        <div className="block md:hidden relative min-h-[340px]">
-          <div className="overflow-hidden relative w-full h-[290px]">
+        {/* Mobile: Animated carousel */}
+        <div className="show-mobile" style={{ position: "relative", minHeight: "280px" }}>
+          <div style={{ overflow: "hidden", position: "relative", height: "260px" }}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeIndex}
-                initial={{ opacity: 0, x: 50 }}
+                initial={{ opacity: 0, x: 40 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
+                exit={{ opacity: 0, x: -40 }}
                 transition={{ duration: 0.4 }}
-                className="absolute inset-0 glass-card p-8 rounded-sm flex flex-col justify-between h-full"
+                className="tsc-testimonial"
+                style={{ position: "absolute", inset: 0, height: "100%" }}
               >
                 <div>
-                  <div className="flex gap-1 text-brand-gold mb-4 text-xs drop-shadow-[0_0_4px_rgba(201,168,76,0.6)]">
-                    {Array.from({ length: reviews[activeIndex].stars }).map((_, i) => (
-                      <span key={i}>★</span>
+                  <div className="tsc-testimonial__stars">
+                    {Array.from({ length: reviews[activeIndex].stars }).map((_, j) => (
+                      <span key={j}>★</span>
                     ))}
                   </div>
-                  <p className="font-cormorant italic text-base leading-relaxed text-brand-cream line-clamp-5">
-                    {reviews[activeIndex].text}
-                  </p>
+                  <p className="tsc-testimonial__quote">&ldquo;{reviews[activeIndex].text}&rdquo;</p>
                 </div>
-                <div className="pt-4 border-t border-brand-divider flex flex-col">
-                  <span className="font-dmsans text-sm font-bold text-brand-cream">
-                    {reviews[activeIndex].name}
-                  </span>
-                  <span className="font-dmsans text-[11px] text-brand-grey uppercase tracking-widest mt-1">
-                    {reviews[activeIndex].city}
-                  </span>
+                <div>
+                  <div className="tsc-testimonial__divider" />
+                  <p className="tsc-testimonial__name">{reviews[activeIndex].name}</p>
+                  <p className="tsc-testimonial__city">{reviews[activeIndex].city}</p>
                 </div>
               </motion.div>
             </AnimatePresence>
           </div>
-
-          {/* Dot Indicators */}
-          <div className="flex justify-center gap-2.5 mt-8">
-            {reviews.map((_, index) => (
+          {/* Dots */}
+          <div style={{ display: "flex", justifyContent: "center", gap: "0.6rem", marginTop: "1.5rem" }}>
+            {reviews.map((_, i) => (
               <button
-                key={index}
-                onClick={() => setActiveIndex(index)}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  activeIndex === index
-                    ? "bg-brand-gold shadow-[0_0_8px_rgba(201,168,76,0.7)] w-6"
-                    : "bg-brand-grey/40 w-2"
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
+                key={i}
+                onClick={() => setActiveIndex(i)}
+                style={{
+                  height: "8px",
+                  borderRadius: "9999px",
+                  border: "none",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  background: activeIndex === i ? "var(--amber)" : "var(--border)",
+                  width: activeIndex === i ? "24px" : "8px",
+                }}
+                aria-label={`Go to testimonial ${i + 1}`}
               />
             ))}
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        .hidden-mobile { display: grid; }
+        .show-mobile { display: none; }
+        @media (max-width: 600px) {
+          .hidden-mobile { display: none; }
+          .show-mobile { display: block; }
+        }
+      `}</style>
     </section>
   );
 }

@@ -1,33 +1,41 @@
 "use client";
 
-import React from "react";
+const items = [
+  "AMAZON",
+  "FLIPKART",
+  "OFFICE CHAIRS",
+  "E-COMMERCE CATALOGUE",
+  "ERGONOMIC SEATING",
+  "PRODUCT CONTENT",
+  "BULK B2B ORDERS",
+  "BOSS CHAIRS",
+  "MARKETPLACE LISTING",
+  "VISITOR CHAIRS",
+  "DIRECT TO CONSUMER",
+  "BAR STOOLS",
+];
 
 export default function Marquee() {
-  const items = [
-    "10,000+ Chairs Sold",
-    "PAN India Delivery",
-    "Bulk Orders Welcome",
-    "Premium Quality Assured",
-    "Trusted by 500+ Businesses",
-    "Same Day Dispatch Available",
-  ];
-
-  // Repeat the items to make sure it scrolls seamlessly
-  const doubledItems = [...items, ...items, ...items, ...items];
+  // Render two identical copies of items for seamless infinite -50% translateX loop
+  const tickerItems = [...items, ...items];
 
   return (
-    <div className="relative w-full overflow-hidden bg-brand-card py-4 border-t border-b border-brand-gold/25 z-10">
-      <div className="flex items-center whitespace-nowrap animate-marquee">
-        {doubledItems.map((item, idx) => (
-          <span
-            key={idx}
-            className="flex items-center font-dmsans text-[11px] md:text-xs font-semibold tracking-widest text-brand-gold uppercase mx-6 md:mx-12"
-          >
-            <span className="text-[10px] mr-4 md:mr-8 text-brand-gold/60">✦</span>
-            {item}
-          </span>
-        ))}
+    <section className="tsc-ticker-section" aria-hidden="true">
+      {/* Centered Focus Label */}
+      <div className="tsc-ticker-label">
+        Marketplaces & Focus Areas
       </div>
-    </div>
+
+      {/* Ticker Viewport with edge gradient fading mask */}
+      <div className="tsc-ticker-viewport">
+        <div className="tsc-ticker-track">
+          {tickerItems.map((item, i) => (
+            <span className="tsc-ticker-item" key={i}>
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

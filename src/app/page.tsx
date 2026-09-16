@@ -2,47 +2,50 @@
 
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import SocialProofBanner from "@/components/SocialProofBanner";
+import Marquee from "@/components/Marquee";
 import Categories from "@/components/Categories";
-
-import BulkOrder from "@/components/BulkOrder";
 import WhyChooseUs from "@/components/WhyChooseUs";
+import BulkOrder from "@/components/BulkOrder";
 import Testimonials from "@/components/Testimonials";
 import AboutStrip from "@/components/AboutStrip";
+import SocialProofBanner from "@/components/SocialProofBanner";
 import Footer from "@/components/Footer";
 import FloatingElements from "@/components/FloatingElements";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-brand-black text-brand-white selection:bg-brand-gold selection:text-brand-black overflow-x-hidden">
-      {/* Floating Elements (WhatsApp Widget + Scroll Progress indicator) */}
+    <div className="relative overflow-x-hidden" style={{ background: "var(--cream)" }}>
+      {/* Floating Elements: WhatsApp + Scroll Progress */}
       <FloatingElements />
 
       {/* Navigation */}
       <Navbar />
 
-      {/* Hero Section */}
+      {/* Hero — editorial 2-col split */}
       <Hero />
 
-      {/* Social Proof & Ratings Banner */}
-      <SocialProofBanner />
+      {/* Ticker Strip — dark scrolling banner */}
+      <Marquee />
 
-      {/* Collections Grid */}
+      {/* Collections — image card grid (cream) */}
       <Categories />
 
-      {/* Commercial Bulk Business Orders */}
-      <BulkOrder />
-
-      {/* Why Choose Us Promise list */}
+      {/* What We Offer — numbered interactive list (white) */}
       <WhyChooseUs />
 
-      {/* Testimonials customer quotes */}
+      {/* Featured Collection Split — image + text (cream) */}
+      <BulkOrder />
+
+      {/* Testimonials — clean card grid (white) */}
       <Testimonials />
 
-      {/* Brand history split section */}
+      {/* About / Brand Story — 2-col split (cream) */}
       <AboutStrip />
 
-      {/* Footer */}
+      {/* Pre-Footer Bulk CTA — dark full-width */}
+      <SocialProofBanner />
+
+      {/* Footer — 4-col dark */}
       <Footer />
     </div>
   );

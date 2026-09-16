@@ -10,23 +10,36 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          black: "#0F0B08",
-          deep: "#080503",
-          card: "#1A1209",
-          gold: "#C9A84C",
-          cream: "#F0E6D3",
-          white: "#F5F0EA",
-          grey: "#9A8F84",
+          // Light cream palette (primary)
+          cream:   "#faf7f2",
+          "cream-alt": "#f5f0e8",
+          white:   "#ffffff",
+          ink:     "#111111",
+          black:   "#0a0a0a",
+          muted:   "#888888",
+          border:  "#e8e3da",
+          // Brand accent — TSC gold
+          gold:    "#C9A84C",
+          "gold-dark": "#b8933a",
+          // Legacy tokens kept for upload/admin page
+          card:    "#1A1209",
+          grey:    "#9A8F84",
           divider: "#2A1F14",
         },
       },
       fontFamily: {
+        jakarta: ["var(--font-jakarta)", "sans-serif"],
+        dmsans:  ["var(--font-dm-sans)", "sans-serif"],
+        // kept for upload page
         cormorant: ["var(--font-cormorant)", "serif"],
-        dmsans: ["var(--font-dm-sans)", "sans-serif"],
       },
       letterSpacing: {
         widest: "0.2em",
-        wide: "0.15em",
+        wide:   "0.15em",
+      },
+      transitionTimingFunction: {
+        luxury: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fluid:  "cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },

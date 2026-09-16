@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, DM_Sans, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-cormorant",
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  variable: "--font-jakarta",
+  weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -14,6 +13,15 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
   weight: ["300", "400", "500", "700"],
+  display: "swap",
+});
+
+// Kept for upload/admin page only
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  variable: "--font-cormorant",
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -53,10 +61,7 @@ export const metadata: Metadata = {
     description: "Exquisite seating crafted for spaces that inspire. Explore high-end ergonomic, office, lounge, and dining chairs by India's luxury furniture maker. Custom bulk orders available.",
     images: ["/images/about_lifestyle.webp"],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
   keywords: [
     "Luxury Office Chairs",
     "Ergonomic Chairs India",
@@ -98,15 +103,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`}>
-      <body className="antialiased selection:bg-brand-gold selection:text-brand-black">
-        {/* Google Structured Data / JSON-LD Schema */}
+    <html lang="en" className={`${jakarta.variable} ${dmSans.variable} ${cormorant.variable}`}>
+      <body className="antialiased" style={{ fontFamily: "var(--font-jakarta), var(--font-dm-sans), sans-serif" }}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* Grain overlay for luxury feel */}
-        <div className="grain-overlay" />
         {children}
         <CallbackModal />
         <MetaPixel />

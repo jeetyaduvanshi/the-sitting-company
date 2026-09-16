@@ -2,6 +2,27 @@
 
 import { useState, useRef, useCallback, useEffect, DragEvent, ChangeEvent } from "react";
 import Link from "next/link";
+import {
+  Upload,
+  Layers,
+  PhoneCall,
+  ArrowLeft,
+  CheckCircle2,
+  RefreshCw,
+  Edit3,
+  Trash2,
+  Star,
+  Check,
+  X,
+  Plus,
+  AlertCircle,
+  Sparkles,
+  Lock,
+  Eye,
+  EyeOff,
+  LogOut,
+  Phone,
+} from "lucide-react";
 
 type FormState = "idle" | "loading" | "success" | "error";
 type Tab = "upload" | "manage" | "callbacks";
@@ -20,7 +41,7 @@ interface Product {
   isShowpiece?: boolean;
 }
 
-// ─── Category data matching user spec ───────────────────────────────────────
+// ─── Categories ──────────────────────────────────────────────────────────────
 const CATEGORIES = [
   { id: "office-chairs",       name: "Office Chairs",                  emoji: "🪑" },
   { id: "visitor-conference",  name: "Visitor & Conference Chairs",    emoji: "👥" },
@@ -40,21 +61,8 @@ const TAGS = [
   { label: "Exclusive",       value: "EXCLUSIVE" },
 ];
 
-// ─── Icons ───────────────────────────────────────────────────────────────────
-const UploadIcon = () => (
-  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-  </svg>
-);
-
-const SpinIcon = () => (
-  <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-  </svg>
-);
-
 // ─────────────────────────────────────────────────────────────────────────────
-// EDIT MODAL
+// EDIT MODAL (Mobile-Optimized Drawer with Sticky Bottom Bar)
 // ─────────────────────────────────────────────────────────────────────────────
 interface EditModalProps {
   product: Product;
@@ -98,7 +106,7 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
       if (!res.ok) throw new Error(data.error || "Update failed");
       setSaved(true);
       onSave({ ...product, ...data.product, name: name.trim(), category, description: description.trim(), price: price.trim(), amazonLink: amazonLink.trim() || "#", flipkartLink: flipkartLink.trim() || "#", tag });
-      setTimeout(() => onClose(), 800);
+      setTimeout(() => onClose(), 700);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -110,81 +118,81 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-40 bg-[#0F0B08]/80 backdrop-blur-sm"
+        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Slide-in panel */}
-      <div className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-lg bg-[#140E07] border-l border-[#C9A84C]/20 flex flex-col shadow-2xl overflow-y-auto">
-
-        {/* Panel header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#2A1F14] flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 overflow-hidden border border-[#2A1F14] flex-shrink-0">
+      {/* Slide-in Drawer (Full width on mobile, max-lg on desktop) */}
+      <div className="fixed top-0 right-0 bottom-0 z-50 w-full sm:max-w-lg bg-[#FAF7F2] flex flex-col shadow-2xl overflow-y-auto">
+        {/* Sticky Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-6 py-4 bg-white/95 backdrop-blur-md border-b border-[#E8E3DA] flex-shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded border border-[#E8E3DA] overflow-hidden bg-[#F5F0E8] flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
             </div>
-            <div>
-              <p className="text-[9px] font-sans uppercase tracking-widest text-[#C9A84C] mb-0.5">Editing Chair</p>
-              <p className="font-serif text-base text-[#F0E6D3] leading-tight truncate max-w-[220px]">{product.name}</p>
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C9A84C] block">
+                Edit Product
+              </span>
+              <p
+                className="text-sm sm:text-base font-bold text-[#111111] leading-tight truncate max-w-[200px] sm:max-w-[260px]"
+                style={{ fontFamily: "var(--font-jakarta)" }}
+              >
+                {product.name}
+              </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center text-[#9A8F84] hover:text-[#F0E6D3] border border-[#2A1F14] hover:border-[#9A8F84] transition-all duration-200"
+            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-stone-500 hover:text-stone-900 border border-[#E8E3DA] hover:border-stone-400 bg-white rounded-md transition-colors flex-shrink-0"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X size={16} />
           </button>
         </div>
 
         {/* Notice */}
-        <div className="mx-6 mt-5 px-4 py-3 bg-[#C9A84C]/5 border border-[#C9A84C]/20 flex items-start gap-3 flex-shrink-0">
-          <svg className="w-4 h-4 text-[#C9A84C] mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-          </svg>
-          <p className="font-sans text-[10px] text-[#9A8F84] leading-relaxed">
-            Image is already uploaded. You can fill in or update any details below and save when ready.
+        <div className="mx-4 sm:mx-6 mt-4 p-3 bg-amber-50 border border-amber-200/70 rounded-md flex items-start gap-2 flex-shrink-0">
+          <Sparkles size={14} className="text-[#C9A84C] mt-0.5 flex-shrink-0" />
+          <p className="text-xs text-amber-900 leading-relaxed font-medium">
+            Edit details below and tap <strong>Save Changes</strong> at the bottom.
           </p>
         </div>
 
-        {/* Form fields */}
-        <div className="flex-1 px-6 py-5 space-y-5">
-
+        {/* Form Fields (text-[16px] prevents iOS auto-zoom!) */}
+        <div className="flex-1 px-4 sm:px-6 py-4 space-y-4">
           {/* Name */}
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-2">
-              Chair Name <span className="text-red-400">*</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
+              Chair Name <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. The Royal Visitor Pro"
-              className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-sm px-4 py-3 outline-none transition-colors duration-300"
+              className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3.5 py-2.5 rounded-md outline-none transition-all"
             />
           </div>
 
           {/* Category */}
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-2">
-              Category <span className="text-red-400">*</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
+              Category <span className="text-rose-500">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setCategory(cat.name)}
-                  className={`flex items-center gap-2 px-3 py-2.5 border text-left text-[10px] font-sans transition-all duration-200 ${
+                  className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-2 rounded-md border text-left text-xs transition-all ${
                     category === cat.name
-                      ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#C9A84C]"
-                      : "border-[#2A1F14] text-[#9A8F84] hover:border-[#C9A84C]/30 hover:text-[#F0E6D3]"
+                      ? "border-[#C9A84C] bg-[#FAF6EE] text-[#B8933A] font-bold"
+                      : "border-[#E8E3DA] bg-white text-stone-600 hover:border-stone-400 hover:text-stone-900"
                   }`}
                 >
-                  <span>{cat.emoji}</span>
-                  <span className="uppercase tracking-widest leading-tight">{cat.name}</span>
+                  <span className="text-sm">{cat.emoji}</span>
+                  <span className="truncate text-[11px] sm:text-xs font-semibold">{cat.name}</span>
                 </button>
               ))}
             </div>
@@ -192,21 +200,20 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
 
           {/* Description */}
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
               Description
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              placeholder="Describe material, features, comfort level..."
-              className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-sm px-4 py-3 outline-none transition-colors duration-300 resize-none leading-relaxed"
+              className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3.5 py-2.5 rounded-md outline-none transition-all resize-none leading-relaxed"
             />
           </div>
 
           {/* Price */}
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
               Price
             </label>
             <input
@@ -214,53 +221,53 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               placeholder="e.g. ₹12,500"
-              className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-sm px-4 py-3 outline-none transition-colors duration-300"
+              className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3.5 py-2.5 rounded-md outline-none transition-all"
             />
           </div>
 
           {/* Amazon Link */}
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-2">
-              Amazon Link <span className="text-[#9A8F84] font-normal">(optional)</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
+              Amazon Link <span className="text-stone-400 font-normal">(optional)</span>
             </label>
             <input
               type="url"
               value={amazonLink}
               onChange={(e) => setAmazonLink(e.target.value)}
               placeholder="https://www.amazon.in/..."
-              className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-xs px-4 py-3 outline-none transition-colors duration-300"
+              className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-xs px-3.5 py-2.5 rounded-md outline-none transition-all"
             />
           </div>
 
           {/* Flipkart Link */}
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-2">
-              Flipkart Link <span className="text-[#9A8F84] font-normal">(optional)</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
+              Flipkart Link <span className="text-stone-400 font-normal">(optional)</span>
             </label>
             <input
               type="url"
               value={flipkartLink}
               onChange={(e) => setFlipkartLink(e.target.value)}
               placeholder="https://www.flipkart.com/..."
-              className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-xs px-4 py-3 outline-none transition-colors duration-300"
+              className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-xs px-3.5 py-2.5 rounded-md outline-none transition-all"
             />
           </div>
 
-          {/* Badge / Tag */}
+          {/* Badge */}
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-2">
-              Badge <span className="text-[#9A8F84] font-normal">(optional)</span>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1.5">
+              Badge / Tag
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {TAGS.map((t) => (
                 <button
                   key={t.value || "none"}
                   type="button"
                   onClick={() => setTag(t.value)}
-                  className={`px-3 py-2 text-[9px] font-sans uppercase tracking-widest border transition-all duration-200 ${
+                  className={`px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded border transition-all ${
                     tag === t.value
-                      ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#C9A84C]"
-                      : "border-[#2A1F14] text-[#9A8F84] hover:border-[#C9A84C]/30 hover:text-[#F0E6D3]"
+                      ? "border-[#C9A84C] bg-[#FAF6EE] text-[#B8933A]"
+                      : "border-[#E8E3DA] bg-white text-stone-600 hover:border-stone-400"
                   }`}
                 >
                   {t.label}
@@ -269,50 +276,39 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
             </div>
           </div>
 
-          {/* Error */}
+          {/* Error Message */}
           {errorMsg && (
-            <div className="flex items-start gap-3 px-4 py-3 bg-red-500/5 border border-red-500/20">
-              <svg className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-              </svg>
-              <p className="font-sans text-xs text-red-400">{errorMsg}</p>
+            <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded">
+              <AlertCircle size={15} className="flex-shrink-0" />
+              <span>{errorMsg}</span>
             </div>
           )}
         </div>
 
-        {/* Sticky footer */}
-        <div className="flex-shrink-0 px-6 py-5 border-t border-[#2A1F14] flex gap-3">
+        {/* Sticky Bottom Action Bar — Always accessible on mobile! */}
+        <div className="sticky bottom-0 z-20 px-4 sm:px-6 py-3.5 bg-white border-t border-[#E8E3DA] flex gap-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
           <button
             onClick={handleSave}
             disabled={saving || saved}
-            className={`flex-1 py-3.5 text-[11px] font-sans uppercase tracking-widest font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
+            className={`flex-1 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider rounded-md transition-all flex items-center justify-center gap-2 min-h-[46px] ${
               saved
-                ? "bg-green-500/20 border border-green-500/40 text-green-400"
-                : "bg-[#C9A84C] hover:bg-[#F0E6D3] text-[#0F0B08] disabled:opacity-60 disabled:cursor-not-allowed"
+                ? "bg-emerald-600 text-white"
+                : "bg-[#111111] hover:bg-[#C9A84C] text-white hover:text-[#111111] disabled:opacity-50"
             }`}
           >
             {saving ? (
-              <><SpinIcon /> Saving...</>
+              <RefreshCw size={14} className="animate-spin" />
             ) : saved ? (
-              <>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-                Saved!
-              </>
+              <Check size={15} />
             ) : (
-              <>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                </svg>
-                Save Changes
-              </>
+              <Edit3 size={14} />
             )}
+            {saving ? "Saving..." : saved ? "Saved!" : "Save Changes"}
           </button>
           <button
             onClick={onClose}
             disabled={saving}
-            className="px-5 py-3.5 text-[11px] font-sans uppercase tracking-widest text-[#9A8F84] border border-[#2A1F14] hover:border-[#9A8F84] hover:text-[#F0E6D3] transition-all duration-200"
+            className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-stone-600 border border-[#E8E3DA] hover:border-stone-400 rounded-md transition-colors min-h-[46px]"
           >
             Cancel
           </button>
@@ -323,16 +319,17 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MANAGE TAB
+// MANAGE TAB (Mobile-Optimized Touch Layout)
 // ─────────────────────────────────────────────────────────────────────────────
 function ManageTab() {
-  const [products,   setProducts]   = useState<Product[]>([]);
-  const [loading,    setLoading]    = useState(true);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [confirmId,  setConfirmId]  = useState<string | null>(null);
-  const [editProduct,setEditProduct]= useState<Product | null>(null);
-  const [error,      setError]      = useState("");
+  const [products,           setProducts]           = useState<Product[]>([]);
+  const [loading,            setLoading]            = useState(true);
+  const [deletingId,         setDeletingId]         = useState<string | null>(null);
+  const [confirmId,          setConfirmId]          = useState<string | null>(null);
+  const [editProduct,        setEditProduct]        = useState<Product | null>(null);
+  const [error,              setError]              = useState("");
   const [settingShowpieceId, setSettingShowpieceId] = useState<string | null>(null);
+  const [filterCategory,     setFilterCategory]     = useState<string>("all");
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -381,8 +378,7 @@ function ManageTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: product.id, isShowpiece: true }),
       });
-      if (!res.ok) throw new Error("Failed to set as thumbnail");
-      // Update local state: mark this product as showpiece, unset others in same category
+      if (!res.ok) throw new Error("Failed to set thumbnail");
       setProducts((prev) =>
         prev.map((p) => {
           if (p.id === product.id) return { ...p, isShowpiece: true };
@@ -397,182 +393,222 @@ function ManageTab() {
     }
   };
 
+  const filteredProducts = filterCategory === "all"
+    ? products
+    : products.filter((p) => p.category === filterCategory);
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-32">
-        <div className="flex flex-col items-center gap-4">
-          <SpinIcon />
-          <p className="font-sans text-xs text-[#9A8F84] uppercase tracking-widest">Loading catalogue...</p>
-        </div>
+      <div className="flex flex-col items-center justify-center py-20 gap-3">
+        <RefreshCw size={24} className="animate-spin text-[#C9A84C]" />
+        <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
+          Loading catalogue...
+        </p>
       </div>
     );
   }
 
   return (
     <>
-      {/* Edit modal */}
       {editProduct && (
         <EditModal
           product={editProduct}
           onClose={() => setEditProduct(null)}
-          onSave={(updated) => { handleSaved(updated); }}
+          onSave={(updated) => handleSaved(updated)}
         />
       )}
 
       <div className="max-w-5xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
+        {/* Top bar with count, category filter, refresh */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
           <div>
-            <h2 className="font-serif text-2xl text-[#F0E6D3]">Current Catalogue</h2>
-            <p className="font-sans text-xs text-[#9A8F84] mt-1">
-              {products.length} chair{products.length !== 1 ? "s" : ""} total
+            <h2
+              className="text-xl sm:text-2xl font-extrabold text-[#111111]"
+              style={{ fontFamily: "var(--font-jakarta)" }}
+            >
+              Current Catalogue
+            </h2>
+            <p className="text-xs text-stone-500 mt-0.5">
+              {products.length} product{products.length !== 1 ? "s" : ""} across all collections
             </p>
           </div>
-          <button
-            onClick={fetchProducts}
-            className="flex items-center gap-2 text-[10px] font-sans uppercase tracking-widest text-[#9A8F84] hover:text-[#C9A84C] border border-[#2A1F14] hover:border-[#C9A84C]/30 px-3 py-2 transition-all duration-200"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-            Refresh
-          </button>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {/* Filter */}
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="flex-1 sm:flex-initial bg-white border border-[#E8E3DA] text-[16px] sm:text-xs font-medium text-stone-700 px-3 py-2 rounded-md outline-none focus:border-[#C9A84C]"
+            >
+              <option value="all">All ({products.length})</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.name}>{c.name}</option>
+              ))}
+            </select>
+
+            <button
+              onClick={fetchProducts}
+              className="flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-900 border border-[#E8E3DA] hover:border-stone-400 bg-white px-3 py-2 rounded-md transition-colors flex-shrink-0"
+              title="Refresh Catalogue"
+            >
+              <RefreshCw size={13} />
+              <span className="hidden xs:inline">Refresh</span>
+            </button>
+          </div>
         </div>
 
         {error && (
-          <div className="mb-6 px-4 py-3 bg-red-500/5 border border-red-500/20 text-red-400 font-sans text-xs">
-            {error}
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-md flex items-center gap-2">
+            <AlertCircle size={15} />
+            <span>{error}</span>
           </div>
         )}
 
-        {products.length === 0 ? (
-          <div className="text-center py-24 border border-dashed border-[#2A1F14]">
-            <p className="font-serif text-2xl text-[#9A8F84] italic mb-2">No chairs added yet.</p>
-            <p className="font-sans text-xs text-[#9A8F84]/50">Switch to the Upload tab to add your first chair.</p>
+        {filteredProducts.length === 0 ? (
+          <div className="text-center py-16 bg-white border border-[#E8E3DA] rounded-lg px-4">
+            <p className="text-base font-bold text-stone-800 mb-1" style={{ fontFamily: "var(--font-jakarta)" }}>
+              No products found
+            </p>
+            <p className="text-xs text-stone-500">
+              {filterCategory === "all"
+                ? "Switch to the Upload tab to add your first chair."
+                : "No products in this category yet."}
+            </p>
           </div>
         ) : (
           <div className="space-y-3">
-            {products.map((product) => {
+            {filteredProducts.map((product) => {
               const isConfirming = confirmId === product.id;
               const isDeleting   = deletingId === product.id;
 
               return (
                 <div
                   key={product.id}
-                  className={`flex items-center gap-4 p-4 border transition-all duration-300 ${
+                  className={`bg-white border rounded-lg overflow-hidden transition-all duration-200 shadow-sm ${
                     isConfirming
-                      ? "border-red-500/40 bg-red-500/5"
-                      : "border-[#2A1F14] bg-[#1A1209] hover:border-[#C9A84C]/20"
+                      ? "border-rose-300 bg-rose-50/40"
+                      : "border-[#E8E3DA] hover:border-stone-300"
                   }`}
                 >
-                  {/* Thumbnail */}
-                  <div className="w-16 h-16 flex-shrink-0 overflow-hidden bg-[#0F0B08] border border-[#2A1F14]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24' fill='none' stroke='%232A1F14' stroke-width='1.5'%3E%3Cpath d='M4 18v3M20 18v3M4 12h16M4 8h16M19 12v6M5 12v6M7 4h10v4H7z'/%3E%3C/svg%3E";
-                      }}
-                    />
-                  </div>
+                  <div className="p-3.5 sm:p-5 flex flex-col gap-3">
+                    {/* Top Row: Thumbnail + Info */}
+                    <div className="flex items-start gap-3 min-w-0">
+                      {/* Thumbnail */}
+                      <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden bg-[#F5F0E8] border border-[#E8E3DA] flex-shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                        {product.isShowpiece && (
+                          <div className="absolute top-1 left-1 bg-[#C9A84C] text-white p-0.5 rounded shadow-sm" title="Category Thumbnail">
+                            <Star size={10} fill="currentColor" />
+                          </div>
+                        )}
+                      </div>
 
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <p className="font-serif text-base text-[#F0E6D3] truncate">{product.name}</p>
-                      {product.tag && (
-                        <span className="flex-shrink-0 text-[8px] font-sans uppercase tracking-widest border border-[#C9A84C]/30 text-[#C9A84C] px-1.5 py-0.5">
-                          {product.tag}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-sans text-xs text-[#9A8F84]">{product.category}</span>
-                      {product.amazonLink && product.amazonLink !== "#" && (
-                        <>
-                          <span className="w-1 h-1 rounded-full bg-[#2A1F14]" />
-                          <span className="font-sans text-[10px] text-green-500/70">Amazon ✓</span>
-                        </>
-                      )}
-                      {product.flipkartLink && product.flipkartLink !== "#" && (
-                        <>
-                          <span className="w-1 h-1 rounded-full bg-[#2A1F14]" />
-                          <span className="font-sans text-[10px] text-sky-500/70">Flipkart ✓</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Action controls */}
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    {isConfirming ? (
-                      <>
-                        <span className="font-sans text-xs text-red-400 hidden sm:block">Remove this chair?</span>
-                        <button
-                          onClick={() => handleDelete(product.id)}
-                          disabled={isDeleting}
-                          className="px-4 py-2 text-[10px] font-sans uppercase tracking-widest bg-red-500 hover:bg-red-400 text-white transition-colors duration-200 disabled:opacity-60 flex items-center gap-1.5"
-                        >
-                          {isDeleting ? <SpinIcon /> : null}
-                          {isDeleting ? "Removing..." : "Yes, Remove"}
-                        </button>
-                        <button
-                          onClick={() => setConfirmId(null)}
-                          disabled={isDeleting}
-                          className="px-4 py-2 text-[10px] font-sans uppercase tracking-widest border border-[#2A1F14] text-[#9A8F84] hover:text-[#F0E6D3] hover:border-[#9A8F84] transition-all duration-200"
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        {/* Set as Thumbnail button */}
-                        <button
-                          onClick={() => handleSetShowpiece(product)}
-                          disabled={!!settingShowpieceId || product.isShowpiece === true}
-                          className={`flex items-center gap-1.5 px-3 py-2 text-[10px] font-sans uppercase tracking-widest border transition-all duration-200 ${
-                            product.isShowpiece
-                              ? "border-[#C9A84C]/50 text-[#C9A84C] bg-[#C9A84C]/10 cursor-default"
-                              : "text-[#9A8F84] border-[#2A1F14] hover:border-[#C9A84C]/50 hover:text-[#C9A84C] hover:bg-[#C9A84C]/5"
-                          }`}
-                          title={product.isShowpiece ? "This is the category thumbnail" : "Set this chair as category thumbnail"}
-                        >
-                          {settingShowpieceId === product.id ? (
-                            <SpinIcon />
-                          ) : (
-                            <svg className="w-3.5 h-3.5" fill={product.isShowpiece ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-                            </svg>
+                      {/* Info */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                          <h3
+                            className="font-bold text-sm sm:text-base text-[#111111] leading-snug line-clamp-2"
+                            style={{ fontFamily: "var(--font-jakarta)" }}
+                          >
+                            {product.name}
+                          </h3>
+                          {product.tag && (
+                            <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#FAF6EE] text-[#B8933A] border border-[#C9A84C]/40 rounded">
+                              {product.tag}
+                            </span>
                           )}
-                          {product.isShowpiece ? "Thumbnail" : "Set Thumbnail"}
-                        </button>
+                          {product.price && product.price !== "0" && product.price !== "₹0" && (
+                            <span className="text-[11px] sm:text-xs font-extrabold text-[#111111] bg-stone-100 px-1.5 py-0.5 rounded">
+                              {product.price.startsWith("₹") ? product.price : `₹${product.price}`}
+                            </span>
+                          )}
+                        </div>
 
-                        {/* Edit button */}
-                        <button
-                          onClick={() => { setConfirmId(null); setEditProduct(product); }}
-                          className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-sans uppercase tracking-widest text-[#9A8F84] border border-[#2A1F14] hover:border-[#C9A84C]/50 hover:text-[#C9A84C] hover:bg-[#C9A84C]/5 transition-all duration-200"
-                          title="Edit chair details"
-                        >
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                          </svg>
-                          Edit
-                        </button>
+                        <div className="flex items-center gap-2 text-xs text-stone-500 flex-wrap">
+                          <span className="font-semibold text-stone-700 text-[11px] sm:text-xs">{product.category}</span>
+                          {product.amazonLink && product.amazonLink !== "#" && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                              Amazon ✓
+                            </span>
+                          )}
+                          {product.flipkartLink && product.flipkartLink !== "#" && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">
+                              Flipkart ✓
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
 
-                        {/* Remove button */}
-                        <button
-                          onClick={() => setConfirmId(product.id)}
-                          className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-sans uppercase tracking-widest text-[#9A8F84] border border-[#2A1F14] hover:border-red-500/40 hover:text-red-400 hover:bg-red-500/5 transition-all duration-200"
-                        >
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                          </svg>
-                          Remove
-                        </button>
-                      </>
-                    )}
+                    {/* Bottom Row: Action Buttons (Equal width touch buttons on mobile!) */}
+                    <div className="border-t border-[#E8E3DA] pt-2.5">
+                      {isConfirming ? (
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-rose-700 font-semibold hidden md:inline">
+                            Confirm delete?
+                          </span>
+                          <button
+                            onClick={() => handleDelete(product.id)}
+                            disabled={isDeleting}
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold uppercase tracking-wider bg-rose-600 hover:bg-rose-700 text-white rounded transition-colors min-h-[40px]"
+                          >
+                            {isDeleting ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                            <span>{isDeleting ? "Deleting..." : "Yes, Remove"}</span>
+                          </button>
+                          <button
+                            onClick={() => setConfirmId(null)}
+                            disabled={isDeleting}
+                            className="flex-1 py-2.5 px-3 text-xs font-bold uppercase tracking-wider text-stone-600 border border-[#E8E3DA] hover:border-stone-400 rounded transition-colors min-h-[40px]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:justify-end">
+                          {/* Set as category thumbnail */}
+                          <button
+                            onClick={() => handleSetShowpiece(product)}
+                            disabled={!!settingShowpieceId || product.isShowpiece === true}
+                            className={`flex items-center justify-center gap-1 py-2 px-2 text-[11px] sm:text-xs font-bold rounded border transition-colors min-h-[38px] ${
+                              product.isShowpiece
+                                ? "bg-amber-50 text-[#B8933A] border-[#C9A84C]/40 cursor-default"
+                                : "bg-white text-stone-600 border-[#E8E3DA] hover:border-stone-400 hover:text-stone-900"
+                            }`}
+                            title={product.isShowpiece ? "Category primary thumbnail" : "Set as Category thumbnail"}
+                          >
+                            {settingShowpieceId === product.id ? (
+                              <RefreshCw size={12} className="animate-spin" />
+                            ) : (
+                              <Star size={13} fill={product.isShowpiece ? "currentColor" : "none"} />
+                            )}
+                            <span className="truncate">{product.isShowpiece ? "Thumb" : "Set Thumb"}</span>
+                          </button>
+
+                          {/* Edit */}
+                          <button
+                            onClick={() => { setConfirmId(null); setEditProduct(product); }}
+                            className="flex items-center justify-center gap-1 py-2 px-3 text-[11px] sm:text-xs font-bold text-stone-700 bg-white border border-[#E8E3DA] hover:border-stone-400 hover:text-stone-900 rounded transition-colors min-h-[38px]"
+                          >
+                            <Edit3 size={13} />
+                            <span>Edit</span>
+                          </button>
+
+                          {/* Remove */}
+                          <button
+                            onClick={() => setConfirmId(product.id)}
+                            className="flex items-center justify-center gap-1 py-2 px-3 text-[11px] sm:text-xs font-bold text-rose-600 bg-white border border-[#E8E3DA] hover:border-rose-300 hover:bg-rose-50 rounded transition-colors min-h-[38px]"
+                          >
+                            <Trash2 size={13} />
+                            <span>Remove</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -585,7 +621,7 @@ function ManageTab() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// UPLOAD FORM
+// UPLOAD FORM (Mobile-Optimized Stepper & Input Layout)
 // ─────────────────────────────────────────────────────────────────────────────
 function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => void }) {
   const [formState, setFormState]       = useState<FormState>("idle");
@@ -605,15 +641,22 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
   const [step,          setStep]          = useState<1 | 2>(1);
 
   const handleFile = useCallback((file: File) => {
-    if (!file.type.startsWith("image/")) { setErrorMsg("Please upload a valid image (JPG, PNG, WEBP)."); return; }
-    if (file.size > 10 * 1024 * 1024)   { setErrorMsg("Image must be under 10MB."); return; }
+    if (!file.type.startsWith("image/")) {
+      setErrorMsg("Please upload a valid image file (JPG, PNG, WEBP).");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setErrorMsg("Image size must be under 10MB.");
+      return;
+    }
     setErrorMsg("");
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
   }, []);
 
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault(); setIsDragging(false);
+    e.preventDefault();
+    setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (file) handleFile(file);
   };
@@ -625,10 +668,10 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim())        { setErrorMsg("Chair name is required.");      return; }
-    if (!category)           { setErrorMsg("Please select a category.");    return; }
-    if (!description.trim()) { setErrorMsg("Description is required.");     return; }
-    if (!price.trim())       { setErrorMsg("Price is required.");           return; }
+    if (!name.trim())        { setErrorMsg("Chair name is required."); return; }
+    if (!category)           { setErrorMsg("Please select a category."); return; }
+    if (!description.trim()) { setErrorMsg("Description is required."); return; }
+    if (!price.trim())       { setErrorMsg("Price is required."); return; }
     if (!imageFile)          { setErrorMsg("Please upload a chair image."); return; }
 
     setErrorMsg("");
@@ -658,29 +701,55 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
 
   return (
     <div className="max-w-5xl mx-auto">
-
-      {/* Step indicators */}
-      <div className="flex items-center justify-center gap-3 mb-10">
+      {/* Step Indicator (Clean pills on mobile) */}
+      <div className="flex items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-10">
         {[1, 2].map((s) => (
-          <div key={s} className="flex items-center gap-2">
-            {s === 2 && <div className="w-8 h-px bg-[#2A1F14]" />}
-            <div className={`flex items-center gap-2 px-4 py-2 border transition-colors duration-300 ${step === s ? "border-[#C9A84C] bg-[#C9A84C]/10" : "border-[#2A1F14]"}`}>
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold font-sans ${step === s ? "bg-[#C9A84C] text-[#0F0B08]" : "bg-[#2A1F14] text-[#9A8F84]"}`}>
-                {s === 1 && step > 1 ? "✓" : s}
+          <div key={s} className="flex items-center gap-2 sm:gap-3">
+            {s === 2 && <div className="w-6 sm:w-10 h-px bg-[#E8E3DA]" />}
+            <div
+              className={`flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border transition-all ${
+                step === s
+                  ? "border-[#111111] bg-[#111111] text-white shadow-sm"
+                  : step > s
+                  ? "border-emerald-600 bg-emerald-50 text-emerald-700 font-bold"
+                  : "border-[#E8E3DA] bg-white text-stone-500"
+              }`}
+            >
+              <span
+                className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-bold ${
+                  step === s
+                    ? "bg-white text-[#111111]"
+                    : step > s
+                    ? "bg-emerald-600 text-white"
+                    : "bg-stone-100 text-stone-600"
+                }`}
+              >
+                {step > s ? <Check size={11} strokeWidth={3} /> : s}
               </span>
-              <span className={`text-[10px] font-sans uppercase tracking-widest ${step === s ? "text-[#F0E6D3]" : "text-[#9A8F84]"}`}>
-                {s === 1 ? "Select Category" : "Chair Details"}
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+                {s === 1 ? "1. Category" : "2. Details"}
               </span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* ── STEP 1: Category ── */}
+      {/* ── STEP 1: CATEGORY SELECTION ── */}
       {step === 1 && (
         <div className="max-w-4xl mx-auto">
-          <p className="text-center font-sans text-sm text-[#9A8F84] mb-8">Which type of chair are you adding?</p>
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="text-center mb-5 sm:mb-8">
+            <h3
+              className="text-lg sm:text-2xl font-extrabold text-[#111111]"
+              style={{ fontFamily: "var(--font-jakarta)" }}
+            >
+              Choose Collection Category
+            </h3>
+            <p className="text-xs text-stone-500 mt-1">
+              Tap a category to add your new chair
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 mb-6 sm:mb-8">
             {CATEGORIES.map((cat) => {
               const isSelected = category === cat.name;
               return (
@@ -688,111 +757,186 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
                   key={cat.id}
                   type="button"
                   onClick={() => { setCategory(cat.name); setErrorMsg(""); }}
-                  className={`relative group flex flex-col items-center justify-center gap-3 p-6 border-2 transition-all duration-300 text-center
-                    ${isSelected ? "border-[#C9A84C] bg-[#C9A84C]/10" : "border-[#2A1F14] bg-[#1A1209] hover:border-[#C9A84C]/40"}`}
+                  className={`relative p-3.5 sm:p-5 rounded-lg border text-center transition-all duration-200 flex flex-col items-center justify-center gap-2 sm:gap-3 group active:scale-[0.98] ${
+                    isSelected
+                      ? "border-2 border-[#111111] bg-white shadow-md ring-2 ring-[#C9A84C]/20"
+                      : "border-[#E8E3DA] bg-white hover:border-[#C9A84C] hover:shadow-sm"
+                  }`}
                 >
                   {isSelected && (
-                    <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#C9A84C] flex items-center justify-center text-[#0F0B08] text-[10px] font-bold">✓</span>
+                    <span className="absolute top-2 right-2 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#111111] text-white flex items-center justify-center">
+                      <Check size={11} strokeWidth={3} />
+                    </span>
                   )}
-                  <span className="text-3xl">{cat.emoji}</span>
-                  <p className={`font-serif text-base font-semibold leading-tight transition-colors duration-300 ${isSelected ? "text-[#C9A84C]" : "text-[#F0E6D3] group-hover:text-[#C9A84C]"}`}>
+                  <span className="text-2xl sm:text-3xl group-hover:scale-110 transition-transform duration-200">
+                    {cat.emoji}
+                  </span>
+                  <p
+                    className={`text-xs sm:text-sm font-bold leading-tight transition-colors ${
+                      isSelected ? "text-[#111111]" : "text-stone-700 group-hover:text-[#111111]"
+                    }`}
+                    style={{ fontFamily: "var(--font-jakarta)" }}
+                  >
                     {cat.name}
                   </p>
-                  <div className={`absolute bottom-0 left-0 w-full h-[2px] bg-[#C9A84C] transition-transform duration-300 origin-left ${isSelected ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
                 </button>
               );
             })}
           </div>
-          {errorMsg && <p className="text-center font-sans text-xs text-red-400 mb-4">{errorMsg}</p>}
+
+          {errorMsg && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-md text-center">
+              {errorMsg}
+            </div>
+          )}
+
           <div className="flex flex-col items-center gap-3">
-            {category && <p className="font-sans text-sm text-[#9A8F84]">Selected: <span className="text-[#C9A84C] font-semibold">{category}</span></p>}
+            {category && (
+              <p className="text-xs text-stone-600">
+                Selected: <span className="font-bold text-[#111111]">{category}</span>
+              </p>
+            )}
             <button
               type="button"
-              onClick={() => { if (!category) { setErrorMsg("Please select a category."); return; } setErrorMsg(""); setStep(2); }}
+              onClick={() => {
+                if (!category) { setErrorMsg("Please select a category first."); return; }
+                setErrorMsg("");
+                setStep(2);
+              }}
               disabled={!category}
-              className="px-12 py-4 text-[11px] font-sans uppercase tracking-[0.2em] font-bold text-[#0F0B08] bg-[#C9A84C] hover:bg-[#F0E6D3] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-3"
+              className="w-full sm:w-auto px-10 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-[0.16em] text-white bg-[#111111] hover:bg-[#C9A84C] hover:text-[#111111] rounded-md transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-h-[48px]"
             >
-              Continue →
+              <span>Continue to Details</span>
+              <span>→</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* ── STEP 2: Details ── */}
+      {/* ── STEP 2: CHAIR DETAILS ── */}
       {step === 2 && (
         <form onSubmit={handleSubmit} className="max-w-5xl mx-auto">
-
-          {/* Category badge */}
-          <div className="flex items-center justify-between mb-8 p-4 bg-[#1A1209] border border-[#C9A84C]/20">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{CATEGORIES.find(c => c.name === category)?.emoji || "🪑"}</span>
-              <div>
-                <p className="text-[10px] font-sans uppercase tracking-widest text-[#9A8F84]">Category</p>
-                <p className="font-serif text-lg text-[#C9A84C] font-semibold">{category}</p>
+          {/* Category banner */}
+          <div className="flex items-center justify-between mb-5 sm:mb-8 p-3 sm:p-4 bg-white border border-[#E8E3DA] rounded-lg shadow-sm">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <span className="text-xl sm:text-2xl flex-shrink-0">
+                {CATEGORIES.find((c) => c.name === category)?.emoji || "🪑"}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                  Target Category
+                </p>
+                <p
+                  className="text-sm sm:text-base font-extrabold text-[#111111] truncate"
+                  style={{ fontFamily: "var(--font-jakarta)" }}
+                >
+                  {category}
+                </p>
               </div>
             </div>
-            <button type="button" onClick={() => setStep(1)}
-              className="text-[10px] font-sans uppercase tracking-widest text-[#9A8F84] hover:text-[#C9A84C] border border-[#2A1F14] hover:border-[#C9A84C]/30 px-3 py-2 transition-all duration-200">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-stone-900 border border-[#E8E3DA] hover:border-stone-400 bg-[#FAF7F2] px-2.5 sm:px-3.5 py-1.5 rounded transition-all flex-shrink-0"
+            >
               Change
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-
-            {/* LEFT: Image + Tag */}
-            <div className="space-y-5">
-              <div>
-                <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-4">
-                  Chair Photo <span className="text-red-400">*</span>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
+            {/* LEFT: Photo + Badge */}
+            <div className="space-y-4 sm:space-y-6">
+              {/* Image Upload Box */}
+              <div className="bg-white border border-[#E8E3DA] rounded-lg p-4 sm:p-5 shadow-sm">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-2 sm:mb-3">
+                  Chair Photo <span className="text-rose-500">*</span>
                 </label>
+
                 <div
                   onDrop={onDrop}
                   onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
                   onDragLeave={() => setIsDragging(false)}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`relative aspect-square w-full border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all duration-300 overflow-hidden
-                    ${isDragging ? "border-[#C9A84C] bg-[#C9A84C]/5" : "border-[#2A1F14] hover:border-[#C9A84C]/50 bg-[#1A1209]"}`}
+                  className={`relative aspect-[4/3] sm:aspect-square w-full border-2 border-dashed rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all overflow-hidden active:scale-[0.99] ${
+                    isDragging
+                      ? "border-[#111111] bg-[#FAF6EE]"
+                      : "border-[#DDD7CC] hover:border-[#C9A84C] bg-[#FAF7F2]"
+                  }`}
                 >
                   {imagePreview ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imagePreview} alt="Preview" className="absolute inset-0 w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-[#0F0B08]/65 opacity-0 hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2">
-                        <UploadIcon />
-                        <span className="text-[10px] font-sans uppercase tracking-widest text-[#F0E6D3] font-semibold">Change Photo</span>
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 active:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 text-white">
+                        <Upload size={24} />
+                        <span className="text-xs font-bold uppercase tracking-wider">
+                          Change Photo
+                        </span>
                       </div>
                     </>
                   ) : (
-                    <div className="flex flex-col items-center gap-5 p-8 text-center select-none">
-                      <div className="w-16 h-16 rounded-full border border-[#2A1F14] flex items-center justify-center text-[#C9A84C]"><UploadIcon /></div>
-                      <div>
-                        <p className="font-serif text-xl text-[#F0E6D3] mb-1">Drag & Drop your photo</p>
-                        <p className="font-sans text-xs text-[#9A8F84]">or <span className="text-[#C9A84C] underline underline-offset-2">click to browse</span></p>
+                    <div className="flex flex-col items-center gap-2 sm:gap-3 p-4 sm:p-6 text-center select-none">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white border border-[#E8E3DA] shadow-sm flex items-center justify-center text-[#C9A84C]">
+                        <Upload size={20} />
                       </div>
-                      <p className="font-sans text-[10px] text-[#9A8F84]/50 uppercase tracking-widest">JPG · PNG · WEBP · Max 10MB</p>
+                      <div>
+                        <p
+                          className="text-sm sm:text-base font-bold text-[#111111] mb-0.5 sm:mb-1"
+                          style={{ fontFamily: "var(--font-jakarta)" }}
+                        >
+                          Tap to select or take photo
+                        </p>
+                        <p className="text-xs text-stone-500">
+                          Supports camera &amp; gallery
+                        </p>
+                      </div>
+                      <p className="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-stone-400">
+                        JPG · PNG · WEBP · Max 10MB
+                      </p>
                     </div>
                   )}
-                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFileChange} />
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={onFileChange}
+                  />
                 </div>
+
                 {imageFile && (
-                  <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-[#1A1209] border border-[#2A1F14]">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#C9A84C]" />
-                    <span className="font-sans text-xs text-[#9A8F84] truncate flex-1">{imageFile.name}</span>
-                    <span className="font-sans text-[10px] text-[#9A8F84]/60">{(imageFile.size / 1024 / 1024).toFixed(2)} MB</span>
+                  <div className="mt-2.5 flex items-center justify-between px-3 py-2 bg-[#FAF7F2] border border-[#E8E3DA] rounded text-xs text-stone-600">
+                    <span className="font-semibold truncate max-w-[200px] sm:max-w-[240px] text-stone-800">
+                      {imageFile.name}
+                    </span>
+                    <span className="text-stone-400 font-mono text-[10px] sm:text-[11px] flex-shrink-0">
+                      {(imageFile.size / 1024 / 1024).toFixed(2)} MB
+                    </span>
                   </div>
                 )}
               </div>
 
-              {/* Tag */}
-              <div>
-                <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-3">
-                  Badge <span className="text-[#9A8F84] font-normal">(optional)</span>
+              {/* Tag / Badge */}
+              <div className="bg-white border border-[#E8E3DA] rounded-lg p-4 sm:p-5 shadow-sm">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-2 sm:mb-3">
+                  Store Badge <span className="text-stone-400 font-normal">(optional)</span>
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   {TAGS.map((t) => (
-                    <button key={t.value || "none"} type="button" onClick={() => setTag(t.value)}
-                      className={`px-3 py-2 text-[9px] font-sans uppercase tracking-widest border transition-all duration-200
-                        ${tag === t.value ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#C9A84C]" : "border-[#2A1F14] text-[#9A8F84] hover:border-[#C9A84C]/30 hover:text-[#F0E6D3]"}`}>
+                    <button
+                      key={t.value || "none"}
+                      type="button"
+                      onClick={() => setTag(t.value)}
+                      className={`px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded border transition-all ${
+                        tag === t.value
+                          ? "border-[#111111] bg-[#111111] text-white"
+                          : "border-[#E8E3DA] bg-white text-stone-600 hover:border-stone-400"
+                      }`}
+                    >
                       {t.label}
                     </button>
                   ))}
@@ -800,78 +944,109 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
               </div>
             </div>
 
-            {/* RIGHT: Text fields */}
-            <div className="space-y-5">
-
-              {/* Product Name */}
+            {/* RIGHT: Text fields + Submit (text-[16px] for mobile safari!) */}
+            <div className="bg-white border border-[#E8E3DA] rounded-lg p-4 sm:p-6 shadow-sm space-y-3.5 sm:space-y-4">
+              {/* Chair Name */}
               <div>
-                <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-3">
-                  Chair Name <span className="text-red-400">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                  Chair Name <span className="text-rose-500">*</span>
                 </label>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. The Royal Visitor Pro"
-                  className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-sm px-4 py-3.5 outline-none transition-colors duration-300" />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Ergonomic Executive High-Back Chair"
+                  className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white text-[#111111] text-[16px] sm:text-sm px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-md outline-none transition-all"
+                />
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-3">
-                  Description <span className="text-red-400">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                  Description <span className="text-rose-500">*</span>
                 </label>
-                <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4}
-                  placeholder="Describe material, features, comfort level..."
-                  className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-sm px-4 py-3.5 outline-none transition-colors duration-300 resize-none leading-relaxed" />
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={3}
+                  placeholder="Describe material, ergonomics, adjustability, warranty..."
+                  className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white text-[#111111] text-[16px] sm:text-sm px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-md outline-none transition-all resize-none leading-relaxed"
+                />
               </div>
 
               {/* Price */}
               <div>
-                <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-3">
-                  Price <span className="text-red-400">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                  Price <span className="text-rose-500">*</span>
                 </label>
-                <input type="text" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. ₹12,500"
-                  className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-sm px-4 py-3.5 outline-none transition-colors duration-300" />
+                <input
+                  type="text"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="e.g. ₹8,499"
+                  className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white text-[#111111] text-[16px] sm:text-sm px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-md outline-none transition-all"
+                />
               </div>
 
               {/* Amazon Link */}
               <div>
-                <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-3">
-                  Amazon Link <span className="text-[#9A8F84] font-normal">(optional)</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                  Amazon Link <span className="text-stone-400 font-normal">(optional)</span>
                 </label>
-                <input type="url" value={amazonLink} onChange={(e) => setAmazonLink(e.target.value)}
-                  placeholder="https://www.amazon.in/..."
-                  className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-xs px-4 py-3.5 outline-none transition-colors duration-300" />
+                <input
+                  type="url"
+                  value={amazonLink}
+                  onChange={(e) => setAmazonLink(e.target.value)}
+                  placeholder="https://www.amazon.in/dp/..."
+                  className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white text-[#111111] text-[16px] sm:text-xs px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-md outline-none transition-all"
+                />
               </div>
 
               {/* Flipkart Link */}
               <div>
-                <label className="block text-[10px] font-sans uppercase tracking-widest text-[#C9A84C] font-semibold mb-3">
-                  Flipkart Link <span className="text-[#9A8F84] font-normal">(optional)</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                  Flipkart Link <span className="text-stone-400 font-normal">(optional)</span>
                 </label>
-                <input type="url" value={flipkartLink} onChange={(e) => setFlipkartLink(e.target.value)}
+                <input
+                  type="url"
+                  value={flipkartLink}
+                  onChange={(e) => setFlipkartLink(e.target.value)}
                   placeholder="https://www.flipkart.com/..."
-                  className="w-full bg-[#1A1209] border border-[#2A1F14] focus:border-[#C9A84C]/60 text-[#F0E6D3] placeholder-[#9A8F84]/40 font-sans text-xs px-4 py-3.5 outline-none transition-colors duration-300" />
+                  className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white text-[#111111] text-[16px] sm:text-xs px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-md outline-none transition-all"
+                />
               </div>
 
-              {/* Error message */}
+              {/* Error Box */}
               {(errorMsg || formState === "error") && (
-                <div className="flex items-start gap-3 p-4 bg-red-500/5 border border-red-500/20">
-                  <svg className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                  </svg>
-                  <p className="font-sans text-xs text-red-400 leading-relaxed">{errorMsg || "Upload failed. Please try again."}</p>
+                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-md">
+                  <AlertCircle size={15} className="flex-shrink-0" />
+                  <span>{errorMsg || "Upload failed. Please check fields and try again."}</span>
                 </div>
               )}
 
-              {/* Submit */}
-              <button type="submit" disabled={formState === "loading"}
-                className="w-full py-4 bg-[#C9A84C] hover:bg-[#F0E6D3] text-[#0F0B08] font-sans text-[11px] uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3">
-                {formState === "loading" ? <><SpinIcon /> Uploading to Cloudinary...</> : <><UploadIcon /> Publish to {category}</>}
+              {/* Submit CTA */}
+              <button
+                type="submit"
+                disabled={formState === "loading"}
+                className="w-full py-3.5 sm:py-4 bg-[#111111] hover:bg-[#C9A84C] text-white hover:text-[#111111] font-bold text-xs sm:text-sm uppercase tracking-[0.16em] rounded-md transition-all shadow-sm disabled:opacity-50 flex items-center justify-center gap-2 min-h-[48px] mt-1"
+              >
+                {formState === "loading" ? (
+                  <>
+                    <RefreshCw size={15} className="animate-spin" />
+                    <span>Uploading &amp; Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload size={15} />
+                    <span>Publish Chair to {category}</span>
+                  </>
+                )}
               </button>
-              <p className="font-sans text-[10px] text-[#9A8F84]/50 text-center">
-                Image → Cloudinary · Product data → MongoDB Atlas
+
+              <p className="text-[10px] sm:text-[11px] text-stone-400 text-center">
+                Image stored on Cloudinary · Live immediately on website
               </p>
             </div>
-
           </div>
         </form>
       )}
@@ -880,7 +1055,7 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CALLBACKS TAB
+// CALLBACKS TAB (Mobile Optimized)
 // ─────────────────────────────────────────────────────────────────────────────
 interface CallbackRequest {
   _id: string;
@@ -894,8 +1069,8 @@ interface CallbackRequest {
 
 function CallbacksTab() {
   const [callbacks, setCallbacks] = useState<CallbackRequest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loading,   setLoading]   = useState(true);
+  const [error,     setError]     = useState("");
 
   const fetchCallbacks = async () => {
     setLoading(true);
@@ -912,9 +1087,7 @@ function CallbacksTab() {
     }
   };
 
-  useEffect(() => {
-    fetchCallbacks();
-  }, []);
+  useEffect(() => { fetchCallbacks(); }, []);
 
   const toggleStatus = async (id: string, currentStatus: string) => {
     const nextStatus = currentStatus === "pending" ? "called" : "pending";
@@ -937,102 +1110,257 @@ function CallbacksTab() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
-        <svg className="w-6 h-6 animate-spin text-[#C9A84C]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12a7.5 7.5 0 0015 0H4.5z" />
-        </svg>
-        <p className="font-sans text-xs text-[#9A8F84] uppercase tracking-widest">Loading requests...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="text-center py-20">
-        <p className="font-serif text-xl text-red-400 mb-2">{error}</p>
-        <button onClick={fetchCallbacks} className="text-[#C9A84C] hover:underline text-xs tracking-wider uppercase font-bold">Try Again</button>
+        <RefreshCw size={24} className="animate-spin text-[#C9A84C]" />
+        <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
+          Loading requests...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="bg-[#140E0A] border border-[#2A1F14] rounded-lg p-6 sm:p-8">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+    <div className="max-w-5xl mx-auto bg-white border border-[#E8E3DA] rounded-lg p-4 sm:p-8 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
         <div>
-          <h2 className="font-serif text-2xl text-[#F0E6D3]">Callback Requests</h2>
-          <p className="font-sans text-xs text-[#9A8F84] mt-1">List of users requesting call support</p>
+          <h2
+            className="text-xl sm:text-2xl font-extrabold text-[#111111]"
+            style={{ fontFamily: "var(--font-jakarta)" }}
+          >
+            Callback Requests
+          </h2>
+          <p className="text-xs text-stone-500 mt-0.5">
+            Customer phone consultation leads
+          </p>
         </div>
-        <button 
+        <button
           onClick={fetchCallbacks}
-          className="px-4 py-2 border border-[#2A1F14] text-[10px] uppercase tracking-widest text-[#F0E6D3] hover:border-[#C9A84C] transition-colors"
+          className="flex items-center justify-center gap-1.5 px-3.5 py-2 border border-[#E8E3DA] text-xs font-semibold uppercase tracking-wider text-stone-700 hover:text-stone-900 hover:border-stone-400 rounded-md transition-colors"
         >
-          Refresh List
+          <RefreshCw size={13} />
+          <span>Refresh List</span>
         </button>
       </div>
 
+      {error && (
+        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-md flex items-center gap-2">
+          <AlertCircle size={15} />
+          <span>{error}</span>
+        </div>
+      )}
+
       {callbacks.length === 0 ? (
-        <div className="text-center py-16">
-          <p className="font-serif text-lg text-[#9A8F84] italic">No callback requests found.</p>
+        <div className="text-center py-14 bg-[#FAF7F2] border border-[#E8E3DA] rounded-lg px-4">
+          <p className="text-base font-bold text-stone-800 mb-1" style={{ fontFamily: "var(--font-jakarta)" }}>
+            No callback requests found
+          </p>
+          <p className="text-xs text-stone-500">
+            When visitors request a call back on the website, they will appear here.
+          </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs min-w-[600px]">
-            <thead>
-              <tr className="border-b border-[#2A1F14] text-[#C9A84C] font-bold uppercase tracking-widest">
-                <th className="pb-4 pt-2">Name</th>
-                <th className="pb-4 pt-2">Phone</th>
-                <th className="pb-4 pt-2">Time Slot</th>
-                <th className="pb-4 pt-2">Interested Collection</th>
-                <th className="pb-4 pt-2">Status</th>
-                <th className="pb-4 pt-2">Received At</th>
-                <th className="pb-4 pt-2 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#2A1F14]/40 text-[#F5F0EA]">
-              {callbacks.map((c) => (
-                <tr key={c._id} className="hover:bg-black/20">
-                  <td className="py-4 font-semibold">{c.name}</td>
-                  <td className="py-4">
-                    <a href={`tel:${c.phone}`} className="text-[#C9A84C] hover:underline font-mono">
-                      {c.phone}
-                    </a>
-                  </td>
-                  <td className="py-4 text-[#9A8F84]">{c.timeSlot}</td>
-                  <td className="py-4">{c.category}</td>
-                  <td className="py-4">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+        <div className="space-y-3">
+          {callbacks.map((c) => (
+            <div
+              key={c._id}
+              className="border border-[#E8E3DA] rounded-lg p-3.5 sm:p-5 hover:border-stone-300 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5"
+            >
+              {/* Details */}
+              <div className="space-y-1.5 flex-1 min-w-0 w-full">
+                <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
+                  <p
+                    className="font-bold text-sm sm:text-base text-[#111111]"
+                    style={{ fontFamily: "var(--font-jakarta)" }}
+                  >
+                    {c.name}
+                  </p>
+
+                  <span
+                    className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
                       c.status === "pending"
-                        ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                        : "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                    }`}>
-                      {c.status}
-                    </span>
-                  </td>
-                  <td className="py-4 text-[#9A8F84]">
-                    {new Date(c.createdAt).toLocaleString("en-IN", {
+                        ? "bg-amber-100 text-amber-800 border border-amber-300"
+                        : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                    }`}
+                  >
+                    {c.status}
+                  </span>
+                </div>
+
+                {/* Direct Dial Link on Mobile */}
+                <div>
+                  <a
+                    href={`tel:${c.phone}`}
+                    className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#B8933A] bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded border border-amber-200 transition-colors"
+                    title="Tap to Call"
+                  >
+                    <Phone size={11} />
+                    <span>{c.phone}</span>
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-3 text-[11px] sm:text-xs text-stone-500 flex-wrap pt-0.5">
+                  <span>Slot: <strong className="text-stone-800">{c.timeSlot}</strong></span>
+                  <span>Collection: <strong className="text-stone-800">{c.category}</strong></span>
+                  <span>
+                    {new Date(c.createdAt).toLocaleDateString("en-IN", {
                       day: "2-digit",
                       month: "short",
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
-                  </td>
-                  <td className="py-4 text-right">
-                    <button
-                      onClick={() => toggleStatus(c._id, c.status)}
-                      className={`px-3 py-1.5 text-[9px] uppercase tracking-widest font-bold transition-colors ${
-                        c.status === "pending"
-                          ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 hover:bg-emerald-500 hover:text-black"
-                          : "bg-amber-500/10 text-amber-500 border border-amber-500/20 hover:bg-amber-500 hover:text-black"
-                      }`}
-                    >
-                      {c.status === "pending" ? "Mark Called" : "Mark Pending"}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                </div>
+              </div>
+
+              {/* Action Button */}
+              <button
+                onClick={() => toggleStatus(c._id, c.status)}
+                className={`w-full sm:w-auto px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-md transition-colors min-h-[40px] ${
+                  c.status === "pending"
+                    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                    : "bg-stone-200 hover:bg-stone-300 text-stone-800"
+                }`}
+              >
+                {c.status === "pending" ? "✓ Mark Called" : "↩ Set Pending"}
+              </button>
+            </div>
+          ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADMIN AUTHENTICATION GATE (Mobile Friendly)
+// ─────────────────────────────────────────────────────────────────────────────
+const ADMIN_PASSWORD = "alok1234";
+
+function AdminLogin({ onLogin }: { onLogin: () => void }) {
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    if (password.trim() === ADMIN_PASSWORD) {
+      setError(false);
+      try {
+        sessionStorage.setItem("tsc_admin_auth", "true");
+      } catch {
+        // storage fallback
+      }
+      onLogin();
+    } else {
+      setError(true);
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] flex flex-col justify-between text-[#111111] px-4 sm:px-6 py-6 sm:py-12">
+      {/* Top Header */}
+      <div className="max-w-md mx-auto w-full flex items-center justify-between">
+        <Link
+          href="/"
+          className="text-base sm:text-lg font-extrabold tracking-tight text-[#111111] hover:opacity-85 transition-opacity"
+          style={{ fontFamily: "var(--font-jakarta)" }}
+        >
+          The Sitting <span style={{ color: "var(--amber)" }}>Company</span>
+        </Link>
+        <Link
+          href="/"
+          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-stone-900 border border-[#E8E3DA] bg-white px-3 py-1.5 rounded-md transition-all shadow-sm"
+        >
+          <ArrowLeft size={13} />
+          <span>Store</span>
+        </Link>
+      </div>
+
+      {/* Center Auth Card */}
+      <div className="max-w-md mx-auto w-full my-auto py-6">
+        <div className="bg-white border border-[#E8E3DA] rounded-xl sm:rounded-2xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
+          {/* Top golden bar */}
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C9A84C] to-transparent" />
+
+          {/* Badge Icon */}
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#FAF6EE] border border-[#C9A84C]/30 text-[#C9A84C] flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-sm">
+            <Lock size={22} strokeWidth={2.2} />
+          </div>
+
+          <div className="text-center mb-6 sm:mb-7">
+            <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C9A84C] block mb-1">
+              Restricted Area
+            </span>
+            <h1
+              className="text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight"
+              style={{ fontFamily: "var(--font-jakarta)" }}
+            >
+              Admin Portal
+            </h1>
+            <p className="text-xs text-stone-500 mt-1.5 leading-relaxed">
+              Enter admin password to manage chairs and callbacks on mobile.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1.5">
+                Admin Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError(false);
+                  }}
+                  placeholder="Enter password..."
+                  autoFocus
+                  required
+                  className={`w-full bg-[#FAF7F2] border text-[#111111] text-[16px] sm:text-sm px-4 py-3 sm:py-3.5 pr-11 rounded-lg outline-none transition-all ${
+                    error
+                      ? "border-rose-400 focus:border-rose-500 bg-rose-50/40"
+                      : "border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 transition-colors p-1"
+                  tabIndex={-1}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="flex items-center gap-2 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+                <AlertCircle size={15} className="flex-shrink-0" />
+                <span className="font-semibold">Incorrect password. Try again.</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={!password.trim() || submitting}
+              className="w-full py-3.5 bg-[#111111] hover:bg-[#C9A84C] text-white hover:text-[#111111] font-bold text-xs uppercase tracking-[0.16em] rounded-lg transition-all shadow-md disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-h-[48px] mt-2"
+            >
+              <span>Unlock Admin Portal</span>
+              <span>→</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="max-w-md mx-auto w-full text-center text-[11px] text-stone-400">
+        The Sitting Company &middot; Protected Admin Portal
+      </div>
     </div>
   );
 }
@@ -1041,8 +1369,27 @@ function CallbacksTab() {
 // MAIN PAGE
 // ─────────────────────────────────────────────────────────────────────────────
 export default function UploadPage() {
-  const [activeTab, setActiveTab]   = useState<Tab>("upload");
-  const [successData, setSuccessData] = useState<{ name: string; category: string } | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [activeTab,       setActiveTab]       = useState<Tab>("upload");
+  const [successData,     setSuccessData]     = useState<{ name: string; category: string } | null>(null);
+
+  useEffect(() => {
+    try {
+      const authed = sessionStorage.getItem("tsc_admin_auth") === "true";
+      setIsAuthenticated(authed);
+    } catch {
+      setIsAuthenticated(false);
+    }
+  }, []);
+
+  const handleLogout = () => {
+    try {
+      sessionStorage.removeItem("tsc_admin_auth");
+    } catch {
+      // ignore
+    }
+    setIsAuthenticated(false);
+  };
 
   const handleUploadSuccess = (name: string, cat: string) => {
     setSuccessData({ name, category: cat });
@@ -1053,115 +1400,140 @@ export default function UploadPage() {
     setActiveTab("upload");
   };
 
+  // Avoid flash before checking sessionStorage
+  if (isAuthenticated === null) {
+    return (
+      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
+        <RefreshCw size={24} className="animate-spin text-[#C9A84C]" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <AdminLogin onLogin={() => setIsAuthenticated(true)} />;
+  }
+
   return (
-    <div className="min-h-screen bg-[#0F0B08] text-[#F5F0EA]">
-
-      {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0F0B08]/95 backdrop-blur-md border-b border-[#C9A84C]/10 py-4">
-        <div className="max-w-6xl mx-auto px-6 md:px-12 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <svg className="w-5 h-5 text-[#C9A84C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 18v3M20 18v3M4 12h16M4 8h16M19 12v6M5 12v6M7 4h10v4H7z" />
-            </svg>
-            <span className="font-serif text-sm tracking-[0.2em] text-[#F0E6D3] group-hover:text-[#C9A84C] transition-colors duration-300">
-              THE SITTING COMPANY
+    <div className="min-h-screen bg-[#FAF7F2] text-[#111111]">
+      {/* ── Editorial Admin Top Nav (Mobile Optimized) ── */}
+      <header className="fixed top-0 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E8E3DA] py-2.5 sm:py-3.5 px-3 sm:px-6 md:px-12">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link
+              href="/"
+              className="text-base sm:text-lg font-extrabold tracking-tight text-[#111111] hover:opacity-85 transition-opacity truncate"
+              style={{ fontFamily: "var(--font-jakarta)" }}
+            >
+              The Sitting <span style={{ color: "var(--amber)" }}>Company</span>
+            </Link>
+            <span className="hidden xs:inline-block text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-[#F5F0E8] text-[#7A7269] border border-[#E2DDD2] px-1.5 sm:px-2 py-0.5 rounded flex-shrink-0">
+              Admin
             </span>
-          </Link>
-          <Link href="/" className="flex items-center gap-2 text-[11px] font-sans uppercase tracking-widest text-[#9A8F84] hover:text-[#F0E6D3] transition-colors duration-300">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-            </svg>
-            Back to Website
-          </Link>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1 sm:gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 hover:text-rose-700 border border-rose-200 hover:border-rose-300 bg-rose-50/50 hover:bg-rose-50 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md transition-all"
+              title="Lock Admin Portal"
+            >
+              <LogOut size={13} />
+              <span className="hidden sm:inline">Log Out</span>
+            </button>
+
+            <Link
+              href="/"
+              className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-stone-900 border border-[#E8E3DA] hover:border-stone-400 bg-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-md transition-all shadow-sm"
+            >
+              <ArrowLeft size={13} />
+              <span className="hidden xs:inline">Store</span>
+            </Link>
+          </div>
         </div>
-      </nav>
+      </header>
 
-      <div className="pt-28 pb-20 px-6 md:px-12">
+      {/* ── Main Container (Padded for mobile touch) ── */}
+      <main className="pt-20 sm:pt-28 pb-16 sm:pb-20 px-3.5 sm:px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
-
           {/* Header */}
-          <div className="text-center mb-10">
-            <span className="text-[10px] font-sans uppercase tracking-[0.25em] text-[#C9A84C] font-bold block mb-4">
-              Admin — Product Management
+          <div className="text-center mb-6 sm:mb-8">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#C9A84C] block mb-1.5">
+              Administration · Product Management
             </span>
-            <h1 className="font-serif text-5xl sm:text-6xl text-[#F5F0EA] mb-2">
-              Catalogue <span className="italic text-[#F0E6D3] font-normal">Control</span>
+            <h1
+              className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-[#111111] tracking-tight mb-1"
+              style={{ fontFamily: "var(--font-jakarta)" }}
+            >
+              Catalogue <span className="italic font-light text-stone-500">Control</span>
             </h1>
-            <p className="font-sans text-xs text-[#9A8F84] mt-3">
-              Images stored on <span className="text-[#C9A84C]">Cloudinary</span> · Products saved in <span className="text-[#C9A84C]">MongoDB Atlas</span>
+            <p className="text-[11px] sm:text-xs text-stone-500 mt-1">
+              Cloudinary image storage · MongoDB Atlas database
             </p>
           </div>
 
-          {/* Tab switcher */}
-          <div className="flex justify-center mb-12">
-            <div className="flex border border-[#2A1F14] p-1 gap-1 flex-wrap justify-center">
+          {/* Tab Switcher (Segmented Control — Responsive on all screens) */}
+          <div className="flex justify-center mb-6 sm:mb-10">
+            <div className="bg-[#EFEAE1] p-1 sm:p-1.5 rounded-lg border border-[#E2DDD3] flex gap-1 w-full max-w-xl">
               {([
-                { key: "upload", label: "Upload New Chair", icon: (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                  </svg>
-                )},
-                { key: "manage", label: "Manage / Remove", icon: (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                  </svg>
-                )},
-                { key: "callbacks", label: "Callback Requests", icon: (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-2.824-1.167-5.118-3.462-6.285-6.285l1.293-.97c.362-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-                  </svg>
-                )},
+                { key: "upload", label: "Upload", labelFull: "Upload New Chair", icon: <Plus size={14} /> },
+                { key: "manage", label: "Manage", labelFull: "Manage Chairs", icon: <Layers size={14} /> },
+                { key: "callbacks", label: "Callbacks", labelFull: "Callback Requests", icon: <PhoneCall size={14} /> },
               ] as const).map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => { setActiveTab(tab.key as Tab); setSuccessData(null); }}
-                  className={`flex items-center gap-2 px-6 py-3 text-[11px] font-sans uppercase tracking-widest transition-all duration-300 ${
+                  className={`flex flex-1 items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 sm:px-4 rounded-md text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all min-h-[40px] whitespace-nowrap ${
                     activeTab === tab.key
-                      ? "bg-[#C9A84C] text-[#0F0B08] font-bold"
-                      : "text-[#9A8F84] hover:text-[#F0E6D3]"
+                      ? "bg-[#111111] text-white shadow-sm"
+                      : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   {tab.icon}
-                  {tab.label}
+                  <span className="sm:hidden">{tab.label}</span>
+                  <span className="hidden sm:inline">{tab.labelFull}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Divider */}
-          <div className="flex items-center gap-4 mb-12">
-            <div className="flex-1 h-px bg-[#2A1F14]" />
-            <span className="text-[#C9A84C] text-xs">✦</span>
-            <div className="flex-1 h-px bg-[#2A1F14]" />
-          </div>
-
-          {/* Success screen */}
+          {/* Success Screen */}
           {successData && activeTab === "upload" ? (
-            <div className="flex items-center justify-center py-16">
-              <div className="text-center max-w-md mx-auto">
-                <div className="w-20 h-20 rounded-full border-2 border-[#C9A84C]/60 flex items-center justify-center mx-auto mb-8 text-[#C9A84C]">
-                  <svg className="w-9 h-9" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                  </svg>
+            <div className="flex items-center justify-center py-8 sm:py-12">
+              <div className="text-center max-w-md mx-auto bg-white border border-[#E8E3DA] p-6 sm:p-8 rounded-lg shadow-sm w-full">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-4 sm:mb-5">
+                  <CheckCircle2 size={30} />
                 </div>
-                <span className="text-[11px] font-sans uppercase tracking-widest text-[#C9A84C] font-bold block mb-3">Published!</span>
-                <h2 className="font-serif text-3xl text-[#F0E6D3] mb-2">&ldquo;{successData.name}&rdquo;</h2>
-                <p className="font-sans text-sm text-[#9A8F84] mb-2">
-                  Added to <span className="text-[#C9A84C]">{successData.category}</span> and now live on the website.
+                <span className="text-xs font-bold uppercase tracking-wider text-[#C9A84C] block mb-1">
+                  Product Published
+                </span>
+                <h2
+                  className="text-xl sm:text-2xl font-extrabold text-[#111111] mb-2"
+                  style={{ fontFamily: "var(--font-jakarta)" }}
+                >
+                  &ldquo;{successData.name}&rdquo;
+                </h2>
+                <p className="text-xs text-stone-600 mb-6">
+                  Published to <strong className="text-stone-900">{successData.category}</strong> and now live on the live storefront.
                 </p>
-                <p className="font-sans text-xs text-[#9A8F84]/50 mb-8">Image saved to Cloudinary · Data saved to MongoDB</p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <button onClick={handleUploadAnother}
-                    className="px-6 py-3 text-[11px] font-sans uppercase tracking-widest text-[#0F0B08] bg-[#C9A84C] hover:bg-[#F0E6D3] transition-all duration-300 font-bold">
+
+                <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                  <button
+                    onClick={handleUploadAnother}
+                    className="w-full sm:w-auto px-5 py-3 text-xs font-bold uppercase tracking-wider text-white bg-[#111111] hover:bg-[#C9A84C] hover:text-[#111111] rounded-md transition-all min-h-[44px]"
+                  >
                     Upload Another
                   </button>
-                  <button onClick={() => setActiveTab("manage")}
-                    className="px-6 py-3 text-[11px] font-sans uppercase tracking-widest text-[#F0E6D3] border border-[#2A1F14] hover:border-[#C9A84C]/40 transition-all duration-300">
+                  <button
+                    onClick={() => setActiveTab("manage")}
+                    className="w-full sm:w-auto px-5 py-3 text-xs font-bold uppercase tracking-wider text-stone-700 bg-white border border-[#E8E3DA] hover:border-stone-400 rounded-md transition-all min-h-[44px]"
+                  >
                     View All Chairs
                   </button>
-                  <Link href="/"
-                    className="px-6 py-3 text-[11px] font-sans uppercase tracking-widest text-[#9A8F84] border border-[#2A1F14] hover:border-[#C9A84C]/40 transition-all duration-300 text-center">
-                    Go to Website
+                  <Link
+                    href="/"
+                    className="w-full sm:w-auto px-5 py-3 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-stone-900 border border-[#E8E3DA] rounded-md transition-all text-center flex items-center justify-center min-h-[44px]"
+                  >
+                    Store Home
                   </Link>
                 </div>
               </div>
@@ -1173,9 +1545,8 @@ export default function UploadPage() {
           ) : (
             <CallbacksTab />
           )}
-
         </div>
-      </div>
+      </main>
     </div>
   );
 }

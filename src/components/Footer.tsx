@@ -1,164 +1,106 @@
 "use client";
 
 import Link from "next/link";
-import { Instagram, Facebook, Linkedin, Mail, MapPin, Phone } from "lucide-react";
-import { categories } from "@/data/categories";
+import { Phone, MapPin, ExternalLink } from "lucide-react";
 
 export default function Footer() {
-  const quickLinks = [
-    { name: "Home", href: "/#home" },
-    { name: "Collections", href: "/#collections" },
-    { name: "About", href: "/#about" },
-    { name: "Bulk Orders", href: "/#bulk-orders" },
-    { name: "Contact", href: "/#contact" },
-  ];
-
   return (
-    <footer id="contact" className="bg-brand-deep border-t border-brand-gold/15 text-brand-grey pt-10 relative">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
-        {/* Col 1: Brand & Socials */}
-        <div className="flex flex-col items-start gap-4">
-          <Link href="/" className="flex items-center gap-3">
-            <svg
-              className="w-5 h-5 text-brand-gold"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path d="M4 18v3M20 18v3M4 12h16M4 8h16M19 12v6M5 12v6M7 4h10v4H7z" />
-            </svg>
-            <span className="font-cormorant font-normal text-base tracking-[0.2em] text-brand-cream">
-              THE SITTING COMPANY
-            </span>
-          </Link>
-          <p className="font-dmsans text-[14px] leading-relaxed text-brand-grey max-w-[240px]">
-            Shaping spaces with luxury, high-end seating crafted for offices,
-            homes, and events. Since 2020.
-          </p>
+    <footer className="tsc-footer">
+      <div className="tsc-container">
+        <div className="tsc-footer__grid">
+          {/* Brand */}
           <div>
-            <p className="font-dmsans text-[12px] uppercase tracking-widest text-brand-gold font-bold mb-2">
-              FOLLOW US
+            <p className="tsc-footer__brand-name">
+              The Sitting <span>Company</span>
             </p>
-            <div className="flex items-center gap-3">
-              <Link
-                href="https://instagram.com"
+            <p className="tsc-footer__brand-tag">
+              Premium Seating Solutions — India
+            </p>
+            <p className="tsc-footer__brand-desc">
+              Ergonomic, executive, and lifestyle chairs crafted for offices,
+              homes, and hospitality. Trusted by 30,000+ customers across
+              Amazon & Flipkart.
+            </p>
+          </div>
+
+          {/* Collections */}
+          <div>
+            <p className="tsc-footer__col-title">Collections</p>
+            <nav className="tsc-footer__links">
+              <Link href="/category/office-chairs">Office Chairs</Link>
+              <Link href="/category/boss-chairs">Boss Chairs</Link>
+              <Link href="/category/ergonomic-chairs">Ergonomic Chairs</Link>
+              <Link href="/category/gaming-chairs">Gaming Chairs</Link>
+              <Link href="/category/bar-stools">Bar Stools</Link>
+              <Link href="/category/visitor-conference">Visitor & Conference</Link>
+            </nav>
+          </div>
+
+          {/* Company */}
+          <div>
+            <p className="tsc-footer__col-title">Company</p>
+            <nav className="tsc-footer__links">
+              <Link href="/#about">About Us</Link>
+              <Link href="/#bulk-orders">Bulk Orders</Link>
+              <Link href="/#testimonials">Reviews</Link>
+              <a
+                href="https://www.amazon.in/s?k=THE+SITTING+COMPANY"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram Profile"
-                className="w-8 h-8 rounded-full border border-brand-gold/30 hover:border-brand-gold flex items-center justify-center text-brand-gold transition-colors duration-300"
               >
-                <Instagram size={14} />
-              </Link>
-              <Link
-                href="https://facebook.com"
+                Shop on Amazon ↗
+              </a>
+              <a
+                href="https://www.flipkart.com/search?q=the+sitting+company"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Facebook Page"
-                className="w-8 h-8 rounded-full border border-brand-gold/30 hover:border-brand-gold flex items-center justify-center text-brand-gold transition-colors duration-300"
               >
-                <Facebook size={14} />
-              </Link>
-              <Link
-                href="https://linkedin.com"
+                Shop on Flipkart ↗
+              </a>
+            </nav>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <p className="tsc-footer__col-title">Contact</p>
+            <div className="tsc-footer__connect">
+              <a href="tel:+919868705995" className="tsc-footer__connect-item">
+                <Phone size={14} />
+                +91 98687 05995
+              </a>
+              <a href="tel:+919810964905" className="tsc-footer__connect-item">
+                <Phone size={14} />
+                +91 98109 64905
+              </a>
+              <a href="tel:+917678497341" className="tsc-footer__connect-item">
+                <Phone size={14} />
+                +91 76784 97341
+              </a>
+              <span className="tsc-footer__connect-item" style={{ cursor: "default" }}>
+                <MapPin size={14} />
+                New Delhi, India
+              </span>
+              <a
+                href="https://wa.me/919868705995?text=Hello%2C%20I%20am%20interested%20in%20premium%20chairs%20from%20The%20Sitting%20Company."
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LinkedIn Profile"
-                className="w-8 h-8 rounded-full border border-brand-gold/30 hover:border-brand-gold flex items-center justify-center text-brand-gold transition-colors duration-300"
+                className="tsc-footer__connect-item"
               >
-                <Linkedin size={14} />
-              </Link>
+                <ExternalLink size={14} />
+                WhatsApp Us
+              </a>
             </div>
           </div>
         </div>
 
-        {/* Col 2: Quick Links */}
-        <div className="flex flex-col gap-3">
-          <h3 className="text-[13px] font-dmsans uppercase tracking-widest text-brand-gold font-bold mb-1">
-            QUICK LINKS
-          </h3>
-          <div className="flex flex-col gap-2">
-            {quickLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="font-dmsans text-[14px] hover:text-brand-cream transition-colors duration-300 w-fit"
-              >
-                {link.name}
-              </Link>
-            ))}
+        <div className="tsc-footer__bottom">
+          <p className="tsc-footer__copy">
+            © 2026 The Sitting Company. All rights reserved.
+          </p>
+          <div className="tsc-footer__legal">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
           </div>
-        </div>
-
-        {/* Col 3: Collections */}
-        <div className="flex flex-col gap-3">
-          <h3 className="text-[13px] font-dmsans uppercase tracking-widest text-brand-gold font-bold mb-1">
-            COLLECTIONS
-          </h3>
-          <div className="flex flex-col gap-2">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href="/#collections"
-                className="font-dmsans text-[14px] hover:text-brand-cream transition-colors duration-300 w-fit"
-              >
-                {category.name}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Col 4: Get In Touch */}
-        <div className="flex flex-col gap-3">
-          <h3 className="text-[13px] font-dmsans uppercase tracking-widest text-brand-gold font-bold mb-1">
-            GET IN TOUCH
-          </h3>
-          <div className="flex flex-col gap-2.5">
-            <Link
-              href="tel:+919868705995"
-              className="flex items-center gap-2.5 font-dmsans text-[14px] hover:text-brand-cream transition-colors duration-300 w-fit"
-            >
-              <Phone size={13} className="text-brand-gold shrink-0" />
-              <span>+91 98687 05995</span>
-            </Link>
-            <Link
-              href="tel:+919810964905"
-              className="flex items-center gap-2.5 font-dmsans text-[14px] hover:text-brand-cream transition-colors duration-300 w-fit"
-            >
-              <Phone size={13} className="text-brand-gold shrink-0" />
-              <span>+91 98109 64905</span>
-            </Link>
-            <Link
-              href="tel:+917678497341"
-              className="flex items-center gap-2.5 font-dmsans text-[14px] hover:text-brand-cream transition-colors duration-300 w-fit"
-            >
-              <Phone size={13} className="text-brand-gold shrink-0" />
-              <span>+91 76784 97341</span>
-            </Link>
-            <Link
-              href="mailto:info@thesittingcompany.com"
-              className="flex items-center gap-2.5 font-dmsans text-[14px] hover:text-brand-cream transition-colors duration-300 w-fit"
-            >
-              <Mail size={13} className="text-brand-gold shrink-0" />
-              <span>info@thesittingcompany.com</span>
-            </Link>
-            <div className="flex items-start gap-2.5 font-dmsans text-[14px] text-brand-grey">
-              <MapPin size={13} className="text-brand-gold shrink-0 mt-0.5" />
-              <span>New Delhi, India</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Copyright Strip */}
-      <div className="bg-brand-black/80 border-t border-brand-gold/10 py-4 text-center">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span className="font-dmsans text-[13px] text-brand-grey/80">
-            © {new Date().getFullYear()} The Sitting Company. All Rights Reserved.
-          </span>
-          <span className="font-dmsans text-[11px] text-brand-gold/60 uppercase tracking-widest">
-            Designed for Excellence
-          </span>
         </div>
       </div>
     </footer>

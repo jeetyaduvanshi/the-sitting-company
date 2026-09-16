@@ -1,66 +1,70 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { Check, Phone, ArrowRight, CheckCircle2 } from "lucide-react";
 import { trackWhatsAppClick } from "@/lib/metaPixel";
 
+const benefits = [
+  "Minimum Order: 10+ Chairs",
+  "Custom Requirements Accepted",
+  "PAN India Delivery Available",
+  "Dedicated Account Support",
+];
 
 export default function BulkOrder() {
-  const benefits = [
-    "Minimum Order: 10+ Chairs",
-    "Custom Requirements Accepted",
-    "PAN India Delivery Available",
-    "Dedicated Account Support",
-  ];
-
   return (
     <section
       id="bulk-orders"
-      className="py-24 px-4 sm:px-6 md:px-12 bg-brand-gold text-brand-black relative overflow-x-hidden"
+      className="py-20 sm:py-28 px-4 sm:px-6 md:px-12 relative overflow-hidden"
+      style={{
+        background: "linear-gradient(135deg, #D4B359 0%, #C49E3D 50%, #B38C2E 100%)",
+        color: "#140E0A",
+      }}
     >
-      {/* Ambient gold light orbs */}
-      <div className="orb-gold absolute -top-20 -right-20 w-[400px] h-[400px] opacity-[0.15]" style={{ background: 'radial-gradient(circle, rgba(15,11,8,0.4) 0%, transparent 70%)' }} />
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-start relative z-10">
+      {/* Subtle background ambient overlay */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-30"
+        style={{
+          backgroundImage: "radial-gradient(circle at 10% 20%, rgba(255,255,255,0.2) 0%, transparent 50%), radial-gradient(circle at 90% 80%, rgba(0,0,0,0.15) 0%, transparent 50%)",
+        }}
+      />
+
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-start relative z-10">
         {/* Left Side: Business Info */}
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
+          initial={{ opacity: 0, x: -28 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.8 }}
-          className="flex flex-col items-start"
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-start pt-2 sm:pt-4"
         >
-          <span className="text-[11px] font-dmsans uppercase tracking-widest text-brand-black/70 mb-4 font-bold">
-            COMMERCIAL & CONTRACT
+          <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#2A1F14] mb-3 inline-block">
+            Commercial &amp; Contract
           </span>
-          <h2 className="font-cormorant text-5xl sm:text-6xl font-light leading-[1.05] mb-6">
-            CHAIRS FOR <br />
-            <span className="font-bold">YOUR BUSINESS</span>
+
+          <h2
+            className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#140E0A] leading-[1.04] mb-6"
+            style={{ fontFamily: "var(--font-jakarta)" }}
+          >
+            CHAIRS FOR <br className="hidden sm:inline" />
+            YOUR BUSINESS
           </h2>
-          <p className="font-dmsans text-[15px] sm:text-[16px] text-brand-black/85 leading-relaxed max-w-xl mb-8">
-            Hotels, offices, institutes & event companies — we supply premium
-            chairs in bulk across India with bespoke customization options and
-            wholesale contract pricing.
+
+          <p className="text-sm sm:text-base text-[#241A12] max-w-xl leading-relaxed mb-8 font-medium">
+            Hotels, offices, institutes &amp; event companies — we supply premium chairs in bulk
+            across India with bespoke customization options and wholesale contract pricing.
           </p>
 
-          {/* Benefits Bullet Points */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-            {benefits.map((benefit, index) => (
-              <div key={index} className="flex items-center gap-3">
-                {/* Custom Checkmark SVG */}
-                <svg
-                  className="w-5 h-5 text-brand-black shrink-0"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <span className="font-dmsans text-[14px] font-semibold text-brand-black/90">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+            {benefits.map((benefit, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <div className="w-5 h-5 rounded-full bg-[#140E0A] text-[#C9A84C] flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <Check size={12} strokeWidth={3} />
+                </div>
+                <span className="text-sm font-bold text-[#140E0A]">
                   {benefit}
                 </span>
               </div>
@@ -68,13 +72,13 @@ export default function BulkOrder() {
           </div>
         </motion.div>
 
-        {/* Right Side: Glass Form Panel */}
+        {/* Right Side: Enquiry Form Panel */}
         <motion.div
-          initial={{ opacity: 0, x: 30 }}
+          initial={{ opacity: 0, x: 28 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.8 }}
-          className="glass-strong text-brand-white p-6 md:p-8 rounded-sm shadow-[0_0_48px_rgba(0,0,0,0.6),inset_0_0_32px_rgba(201,168,76,0.04)] flex flex-col justify-between relative glow-gold w-full min-w-0"
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="bg-[#140E07] text-[#FAF7F2] p-6 sm:p-8 md:p-10 rounded-xl shadow-2xl border border-[#C9A84C]/20 relative w-full min-w-0"
         >
           <EnquiryForm />
         </motion.div>
@@ -83,10 +87,12 @@ export default function BulkOrder() {
   );
 }
 
-// Sub-component for clean B2B form implementation
+// ─────────────────────────────────────────────────────────────────────────────
+// ENQUIRY FORM COMPONENT
+// ─────────────────────────────────────────────────────────────────────────────
 function EnquiryForm() {
-  const [formSubmitted, setFormSubmitted] = React.useState(false);
-  const [formData, setFormData] = React.useState({
+  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
@@ -98,54 +104,45 @@ function EnquiryForm() {
     e.preventDefault();
 
     // Construct the WhatsApp message text
-    const messageText = `*New Bulk Order Enquiry*\n` +
-      `-------------------------\n` +
+    const messageText =
+      `*New Bulk Order Enquiry*\n` +
+      `─────────────────────────\n` +
       `👤 *Name:* ${formData.name}\n` +
       `📧 *Email:* ${formData.email}\n` +
-      `📞 *WhatsApp/Phone:* ${formData.phone}\n` +
+      `📞 *Phone / WhatsApp:* ${formData.phone}\n` +
       `📦 *Est. Quantity:* ${formData.quantity}\n` +
       `📝 *Requirements:* ${formData.message.trim() || "None"}`;
 
-    // Encode message for URL
     const encodedText = encodeURIComponent(messageText);
-    
-    // WhatsApp URL (using primary number +91 98687 05995)
     const whatsappUrl = `https://wa.me/919868705995?text=${encodedText}`;
 
-    // Track the WhatsApp click event before opening
+    // Track Meta pixel click event
     trackWhatsAppClick();
 
-    // Open WhatsApp in a new tab/window
+    // Open WhatsApp in new tab
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 
     setFormSubmitted(true);
     setTimeout(() => {
       setFormSubmitted(false);
       setFormData({ name: "", email: "", phone: "", quantity: "", message: "" });
-    }, 4000);
+    }, 5000);
   };
 
   if (formSubmitted) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <svg
-          className="w-12 h-12 text-brand-gold mb-6 animate-bounce"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+        <div className="w-16 h-16 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] flex items-center justify-center mb-5 animate-bounce">
+          <CheckCircle2 size={32} />
+        </div>
+        <h3
+          className="text-2xl font-extrabold text-[#FAF7F2] mb-2"
+          style={{ fontFamily: "var(--font-jakarta)" }}
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-        <h3 className="font-cormorant text-2xl text-brand-cream mb-2">
           Enquiry Received
         </h3>
-        <p className="font-dmsans text-xs text-brand-grey max-w-xs leading-relaxed">
-          Thank you for reaching out. Our corporate account manager will contact you within 2 business hours.
+        <p className="text-xs text-stone-400 max-w-xs leading-relaxed">
+          Thank you for reaching out! Opening WhatsApp... Our corporate account manager will contact you within 2 business hours.
         </p>
       </div>
     );
@@ -153,88 +150,115 @@ function EnquiryForm() {
 
   return (
     <div className="flex flex-col w-full min-w-0">
-      <span className="text-[10px] font-dmsans uppercase tracking-widest text-brand-gold font-bold mb-4">
+      <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C9A84C] block mb-5">
         REQUEST A BULK ORDER
       </span>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="text"
-            placeholder="Your Name *"
-            required
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="bg-transparent border-b border-white/30 text-brand-white placeholder:text-white/50 focus:border-brand-gold focus:outline-none py-2 text-xs font-dmsans w-full min-w-0"
-          />
-          <input
-            type="email"
-            placeholder="Corporate Email *"
-            required
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="bg-transparent border-b border-white/30 text-brand-white placeholder:text-white/50 focus:border-brand-gold focus:outline-none py-2 text-xs font-dmsans w-full min-w-0"
-          />
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+              Your Name *
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Rahul Sharma"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="bg-[#1D150B] border border-[#2D2115] focus:border-[#C9A84C] text-[#FAF7F2] placeholder:text-stone-600 focus:outline-none px-3.5 py-2.5 rounded text-xs w-full transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+              Corporate Email *
+            </label>
+            <input
+              type="email"
+              placeholder="name@company.com"
+              required
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              className="bg-[#1D150B] border border-[#2D2115] focus:border-[#C9A84C] text-[#FAF7F2] placeholder:text-stone-600 focus:outline-none px-3.5 py-2.5 rounded text-xs w-full transition-colors"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="tel"
-            placeholder="Phone / WhatsApp *"
-            required
-            value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            className="bg-transparent border-b border-white/30 text-brand-white placeholder:text-white/50 focus:border-brand-gold focus:outline-none py-2 text-xs font-dmsans w-full min-w-0"
-          />
-          <input
-            type="number"
-            placeholder="Est. Quantity *"
-            required
-            min="10"
-            value={formData.quantity}
-            onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-            className="bg-transparent border-b border-white/30 text-brand-white placeholder:text-white/50 focus:border-brand-gold focus:outline-none py-2 text-xs font-dmsans w-full min-w-0"
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+              Phone / WhatsApp *
+            </label>
+            <input
+              type="tel"
+              placeholder="+91 98765 43210"
+              required
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className="bg-[#1D150B] border border-[#2D2115] focus:border-[#C9A84C] text-[#FAF7F2] placeholder:text-stone-600 focus:outline-none px-3.5 py-2.5 rounded text-xs w-full transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+              Est. Quantity * (Min: 10)
+            </label>
+            <input
+              type="number"
+              placeholder="10"
+              required
+              min="10"
+              value={formData.quantity}
+              onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+              className="bg-[#1D150B] border border-[#2D2115] focus:border-[#C9A84C] text-[#FAF7F2] placeholder:text-stone-600 focus:outline-none px-3.5 py-2.5 rounded text-xs w-full transition-colors"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
+            Special Requirements (Dimensions, custom branding, colors)
+          </label>
+          <textarea
+            placeholder="Tell us about the project, design preference, delivery timeline..."
+            rows={2}
+            value={formData.message}
+            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+            className="bg-[#1D150B] border border-[#2D2115] focus:border-[#C9A84C] text-[#FAF7F2] placeholder:text-stone-600 focus:outline-none px-3.5 py-2.5 rounded text-xs w-full resize-none leading-relaxed transition-colors"
           />
         </div>
 
-        <textarea
-          placeholder="Special Requirements (Dimensions, custom branding, colors)"
-          rows={2}
-          value={formData.message}
-          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-          className="bg-transparent border-b border-white/30 text-brand-white placeholder:text-white/50 focus:border-brand-gold focus:outline-none py-2 text-xs font-dmsans w-full resize-none min-w-0"
-        />
-
         <button
           type="submit"
-          className="w-full py-3 bg-brand-cream text-brand-black font-dmsans uppercase tracking-widest text-[11px] font-bold hover:bg-brand-gold hover:shadow-[0_0_20px_rgba(201,168,76,0.5)] transition-all duration-300 rounded-sm mt-2 shimmer-hover"
+          className="w-full py-3.5 bg-[#FAF7F2] hover:bg-[#C9A84C] text-[#140E0A] font-extrabold uppercase tracking-[0.16em] text-xs rounded transition-all shadow-md mt-1 flex items-center justify-center gap-2 group"
         >
-          SUBMIT ENQUIRY →
+          <span>SUBMIT ENQUIRY</span>
+          <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
         </button>
       </form>
 
       {/* Direct Contact Alternatives */}
-      <div className="pt-4 border-t border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex flex-col items-start w-full sm:w-auto">
-          <span className="text-[9px] font-dmsans text-brand-grey uppercase tracking-wider mb-1.5">
+          <span className="text-[9px] font-bold text-stone-400 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+            <Phone size={10} className="text-[#C9A84C]" />
             OR CALL US DIRECTLY
           </span>
           <div className="flex flex-col gap-1 w-full">
             <Link
               href="tel:+919868705995"
-              className="font-dmsans text-sm font-bold text-brand-cream hover:text-brand-gold transition-colors duration-300 block"
+              className="text-xs font-bold text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
             >
               +91 98687 05995
             </Link>
             <Link
               href="tel:+919810964905"
-              className="font-dmsans text-sm font-bold text-brand-cream hover:text-brand-gold transition-colors duration-300 block"
+              className="text-xs font-bold text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
             >
               +91 98109 64905
             </Link>
             <Link
               href="tel:+917678497341"
-              className="font-dmsans text-sm font-bold text-brand-cream hover:text-brand-gold transition-colors duration-300 block"
+              className="text-xs font-bold text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
             >
               +91 76784 97341
             </Link>
@@ -246,7 +270,7 @@ function EnquiryForm() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={trackWhatsAppClick}
-          className="py-2 px-4 bg-[#25D366] text-white font-dmsans uppercase tracking-widest text-[10px] font-bold hover:bg-[#1ebd59] transition-all duration-300 flex items-center gap-2 rounded-sm shadow"
+          className="py-2.5 px-4 bg-[#25D366] hover:bg-[#20ba59] text-white uppercase tracking-wider text-[11px] font-bold transition-all flex items-center gap-2 rounded shadow-md"
         >
           <div className="relative w-4 h-4">
             <Image
@@ -256,7 +280,7 @@ function EnquiryForm() {
               className="object-contain"
             />
           </div>
-          WHATSAPP
+          <span>WHATSAPP</span>
         </Link>
       </div>
     </div>
