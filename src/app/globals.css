@@ -591,19 +591,23 @@ html { scroll-behavior: smooth; }
 }
 
 /* Collections Grid */
-.tsc-collections-top {
+.tsc-collections-top,
+.tsc-collections-grid-top {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.25rem;
   margin-bottom: 1.25rem;
 }
-.tsc-collections-bot {
+.tsc-collections-bot,
+.tsc-collections-grid-bot {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 1.25rem;
 }
-.tsc-collections-top .tsc-img-card__wrap { height: 420px; }
-.tsc-collections-bot .tsc-img-card__wrap { height: 280px; }
+.tsc-collections-top .tsc-img-card__wrap,
+.tsc-collections-grid-top .tsc-img-card__wrap { height: 380px; }
+.tsc-collections-bot .tsc-img-card__wrap,
+.tsc-collections-grid-bot .tsc-img-card__wrap { height: 270px; }
 .tsc-collections-link {
   display: inline-flex;
   align-items: center;
@@ -622,16 +626,23 @@ html { scroll-behavior: smooth; }
 }
 .tsc-collections-link:hover .arrow { transform: translate(3px, -3px); }
 
-@media (max-width: 900px) {
-  .tsc-collections-top { grid-template-columns: 1fr; gap: 1.25rem; }
-  .tsc-collections-bot  { grid-template-columns: 1fr 1fr; }
-  .tsc-collections-top .tsc-img-card__wrap { height: 360px; }
+@media (max-width: 1024px) {
+  .tsc-collections-top,
+  .tsc-collections-grid-top { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .tsc-collections-bot,
+  .tsc-collections-grid-bot  { grid-template-columns: 1fr 1fr; }
+  .tsc-collections-top .tsc-img-card__wrap,
+  .tsc-collections-grid-top .tsc-img-card__wrap { height: 320px; }
 }
 @media (max-width: 640px) {
-  .tsc-collections-top { grid-template-columns: 1fr; }
-  .tsc-collections-bot  { grid-template-columns: 1fr; }
-  .tsc-collections-top .tsc-img-card__wrap { height: 280px; }
-  .tsc-collections-bot .tsc-img-card__wrap { height: 240px; }
+  .tsc-collections-top,
+  .tsc-collections-grid-top { grid-template-columns: 1fr; }
+  .tsc-collections-bot,
+  .tsc-collections-grid-bot  { grid-template-columns: 1fr; }
+  .tsc-collections-top .tsc-img-card__wrap,
+  .tsc-collections-grid-top .tsc-img-card__wrap { height: 260px; }
+  .tsc-collections-bot .tsc-img-card__wrap,
+  .tsc-collections-grid-bot .tsc-img-card__wrap { height: 240px; }
 }
 
 /* --- Featured Case / Split Section ----------------------- */

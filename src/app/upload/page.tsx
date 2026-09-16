@@ -22,6 +22,7 @@ import {
   EyeOff,
   LogOut,
   Phone,
+  ExternalLink,
 } from "lucide-react";
 
 type FormState = "idle" | "loading" | "success" | "error";
@@ -1516,7 +1517,15 @@ export default function UploadPage() {
                   Published to <strong className="text-stone-900">{successData.category}</strong> and now live on the live storefront.
                 </p>
 
-                <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2 justify-center">
+                  <Link
+                    href={`/category/${CATEGORIES.find((c) => c.name === successData.category)?.id || "folding-chairs"}`}
+                    target="_blank"
+                    className="w-full sm:w-auto px-5 py-3 text-xs font-bold uppercase tracking-wider text-amber-900 bg-[#FAF4E6] border border-[#C9A84C]/60 hover:bg-[#C9A84C] hover:text-white rounded-md transition-all text-center flex items-center justify-center gap-1.5 min-h-[44px]"
+                  >
+                    <span>View in Store</span>
+                    <ExternalLink size={13} />
+                  </Link>
                   <button
                     onClick={handleUploadAnother}
                     className="w-full sm:w-auto px-5 py-3 text-xs font-bold uppercase tracking-wider text-white bg-[#111111] hover:bg-[#C9A84C] hover:text-[#111111] rounded-md transition-all min-h-[44px]"

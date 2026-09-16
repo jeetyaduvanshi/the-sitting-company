@@ -27,12 +27,13 @@ export default function Footer() {
           <div>
             <p className="tsc-footer__col-title">Collections</p>
             <nav className="tsc-footer__links">
+              <Link href="/category/folding-chairs">Folding Chairs</Link>
               <Link href="/category/office-chairs">Office Chairs</Link>
               <Link href="/category/boss-chairs">Boss Chairs</Link>
               <Link href="/category/ergonomic-chairs">Ergonomic Chairs</Link>
-              <Link href="/category/gaming-chairs">Gaming Chairs</Link>
-              <Link href="/category/bar-stools">Bar Stools</Link>
               <Link href="/category/visitor-conference">Visitor & Conference</Link>
+              <Link href="/category/bar-stools">Bar Stools</Link>
+              <Link href="/category/gaming-chairs">Gaming Chairs</Link>
             </nav>
           </div>
 
