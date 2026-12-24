@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import type { LiveCategoryInfo } from "@/lib/catalog";
 
 const FadeUp = ({
   children,
@@ -30,8 +30,6 @@ interface CategoryCard {
   id: string;
   name: string;
   dbName: string;
-  defaultCount: string;
-  defaultImage: string;
   desc: string;
   tag?: string;
 }
@@ -41,8 +39,6 @@ const topCategories: CategoryCard[] = [
     id: "folding-chairs",
     name: "Folding Chairs",
     dbName: "Folding Chairs",
-    defaultCount: "6 Products",
-    defaultImage: "/images/folding_chair.webp",
     desc: "Smart space-saving seating engineered for events, dining & modern living.",
     tag: "Trending",
   },
@@ -50,16 +46,12 @@ const topCategories: CategoryCard[] = [
     id: "office-chairs",
     name: "Office Chairs",
     dbName: "Office Chairs",
-    defaultCount: "24 Products",
-    defaultImage: "/images/aeron_pro.webp",
     desc: "Built for focused work, maximum productivity and daily ergonomics.",
   },
   {
     id: "boss-chairs",
     name: "Boss Chairs",
     dbName: "Boss Chairs",
-    defaultCount: "20 Products",
-    defaultImage: "/images/monarch_executive.webp",
     desc: "Command respect with premium leather & executive boardroom seating.",
   },
 ];
@@ -69,68 +61,85 @@ const bottomCategories: CategoryCard[] = [
     id: "ergonomic-chairs",
     name: "Ergonomic Chairs",
     dbName: "Ergonomic Chairs",
-    defaultCount: "28 Products",
-    defaultImage: "/images/aeron_pro.webp",
     desc: "Engineered for posture and all-day lumbar support.",
   },
   {
     id: "visitor-conference",
     name: "Visitor & Conference",
     dbName: "Visitor & Conference Chairs",
-    defaultCount: "16 Products",
-    defaultImage: "/images/monarch_executive.webp",
     desc: "Professional seating for meeting rooms & reception lounges.",
   },
   {
     id: "bar-stools",
     name: "Bar Stools",
     dbName: "Bar Stools",
-    defaultCount: "14 Products",
-    defaultImage: "/images/bar_stool.webp",
     desc: "Sleek elevated seating for kitchens, cafes & high counters.",
   },
   {
     id: "gaming-chairs",
     name: "Gaming Chairs",
     dbName: "Gaming Chairs",
-    defaultCount: "10 Products",
-    defaultImage: "/images/gaming_chair.webp",
     desc: "Built for marathon gaming, endurance & total comfort.",
   },
 ];
 
 const allCategoriesList = [...topCategories, ...bottomCategories];
 
-export default function Categories() {
-  const [liveCategoryData, setLiveCategoryData] = useState<
-    Record<string, { count: number; showpieceImage: string | null }>
-  >({});
+function ComingSoonPlaceholder({ name }: { name: string }) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "0.5rem",
+        background: "linear-gradient(145deg, #F5F0E8 0%, #ECE5D8 100%)",
+        padding: "1.5rem",
+        textAlign: "center",
+      }}
+    >
+      <span
+        style={{
+          fontSize: "0.65rem",
+          fontWeight: 700,
+          letterSpacing: "0.2em",
+          textTransform: "uppercase",
+          color: "var(--amber)",
+        }}
+      >
+        Coming Soon
+      </span>
+      <span
+        style={{
+          fontSize: "1rem",
+          fontWeight: 700,
+          color: "var(--ink)",
+          opacity: 0.75,
+        }}
+      >
+        {name}
+      </span>
+    </div>
+  );
+}
 
-  useEffect(() => {
-    let isMounted = true;
-    fetch("/api/categories")
-      .then((res) => res.json())
-      .then((data) => {
-        if (isMounted && data && typeof data === "object") {
-          setLiveCategoryData(data);
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to load category counts:", err);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
+export default function Categories({
+  initialData,
+}: {
+  initialData: Record<string, LiveCategoryInfo>;
+}) {
   const getCardDetails = (cat: CategoryCard) => {
-    const live = liveCategoryData[cat.dbName] || liveCategoryData[cat.name];
-    const image = live?.showpieceImage || cat.defaultImage;
+    const live = initialData[cat.dbName] || initialData[cat.name];
+    const countNum = typeof live?.count === "number" ? live.count : 0;
+    const image = countNum > 0 && live?.showpieceImage ? live.showpieceImage : null;
     const count =
-      typeof live?.count === "number" && live.count > 0
-        ? `${live.count} ${live.count === 1 ? "Product" : "Products"}`
-        : cat.defaultCount;
-    return { image, count };
+      countNum > 0
+        ? `${countNum} ${countNum === 1 ? "Product" : "Products"}`
+        : "Coming Soon";
+    return { image, count, countNum };
   };
 
   return (
@@ -169,8 +178,7 @@ export default function Categories() {
             }}
           >
             {allCategoriesList.map((cat) => {
-              const live = liveCategoryData[cat.dbName] || liveCategoryData[cat.name];
-              const countNum = live?.count;
+              const { countNum } = getCardDetails(cat);
               return (
                 <Link
                   key={cat.id}
@@ -205,7 +213,7 @@ export default function Categories() {
                   }}
                 >
                   <span>{cat.name}</span>
-                  {typeof countNum === "number" && countNum > 0 && (
+                  {countNum > 0 && (
                     <span
                       style={{
                         fontSize: "0.68rem",
@@ -239,13 +247,19 @@ export default function Categories() {
               >
                 <Link href={`/category/${cat.id}`} className="tsc-img-card group">
                   <div className="tsc-img-card__wrap relative">
-                    <Image
-                      src={image}
-                      alt={cat.name}
-                      width={700}
-                      height={500}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+                    {image ? (
+                      <Image
+                        src={image}
+                        alt={cat.name}
+                        width={700}
+                        height={500}
+                        priority
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <ComingSoonPlaceholder name={cat.name} />
+                    )}
                     {cat.tag && (
                       <span
                         style={{
@@ -300,13 +314,18 @@ export default function Categories() {
               >
                 <Link href={`/category/${cat.id}`} className="tsc-img-card group">
                   <div className="tsc-img-card__wrap">
-                    <Image
-                      src={image}
-                      alt={cat.name}
-                      width={500}
-                      height={380}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+                    {image ? (
+                      <Image
+                        src={image}
+                        alt={cat.name}
+                        width={500}
+                        height={380}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <ComingSoonPlaceholder name={cat.name} />
+                    )}
                   </div>
                   <div className="tsc-img-card__meta">
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>

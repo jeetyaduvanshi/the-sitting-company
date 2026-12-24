@@ -25,7 +25,7 @@ export default function SocialProofBanner() {
   return (
     <>
       {/* ── Pre-Footer Dark CTA ── */}
-      <section id="bulk-orders" className="tsc-prefooter">
+      <section id="contact" className="tsc-prefooter">
         <div className="tsc-container">
           <FadeUp>
             <h2 className="tsc-prefooter__title">
@@ -44,13 +44,13 @@ export default function SocialProofBanner() {
               </motion.div>
             </div>
             <div className="tsc-prefooter__links">
+              <a href="tel:+919718375640" className="tsc-prefooter__link">
+                <Phone size={15} />
+                <span>+91 97183 75640</span>
+              </a>
               <a href="tel:+919868705995" className="tsc-prefooter__link">
                 <Phone size={15} />
                 <span>+91 98687 05995</span>
-              </a>
-              <a href="tel:+919810964905" className="tsc-prefooter__link">
-                <Phone size={15} />
-                <span>+91 98109 64905</span>
               </a>
               <a
                 href="https://wa.me/919868705995?text=Hello%2C%20I%20am%20interested%20in%20bulk%20seating%20from%20The%20Sitting%20Company."

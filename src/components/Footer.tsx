@@ -65,17 +65,13 @@ export default function Footer() {
           <div>
             <p className="tsc-footer__col-title">Contact</p>
             <div className="tsc-footer__connect">
+              <a href="tel:+919718375640" className="tsc-footer__connect-item">
+                <Phone size={14} />
+                +91 97183 75640
+              </a>
               <a href="tel:+919868705995" className="tsc-footer__connect-item">
                 <Phone size={14} />
                 +91 98687 05995
-              </a>
-              <a href="tel:+919810964905" className="tsc-footer__connect-item">
-                <Phone size={14} />
-                +91 98109 64905
-              </a>
-              <a href="tel:+917678497341" className="tsc-footer__connect-item">
-                <Phone size={14} />
-                +91 76784 97341
               </a>
               <span className="tsc-footer__connect-item" style={{ cursor: "default" }}>
                 <MapPin size={14} />

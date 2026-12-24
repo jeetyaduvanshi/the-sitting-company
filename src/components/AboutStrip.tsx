@@ -35,21 +35,41 @@ export default function AboutStrip() {
     <section id="about" className="tsc-section tsc-section--cream">
       <div className="tsc-container">
         <div className="tsc-feature__inner">
-          {/* Left: Image */}
+          {/* Left: 3-Photo Editorial Collage */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="tsc-feature__img-wrap"
+            className="tsc-hero__imgs"
           >
-            <Image
-              src="/images/about_lifestyle.webp"
-              alt="The Sitting Company showroom"
-              width={700}
-              height={700}
-              className="w-full h-full object-cover"
-            />
+            <div className="tsc-hero__img-tall">
+              <Image
+                src="/images/hero_bar_stools.jpg"
+                alt="Modern Black and Tan Leather Bar Stools"
+                width={1254}
+                height={1254}
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+            <div className="tsc-hero__img-sm">
+              <Image
+                src="/images/hero_ergonomic_white.jpg"
+                alt="White Frame Ergonomic Mesh Chair with Headrest"
+                width={1599}
+                height={1200}
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+            <div className="tsc-hero__img-sm">
+              <Image
+                src="/images/hero_mesh_chairs.jpg"
+                alt="Grey and Black Ergonomic Mesh Office Chairs"
+                width={1600}
+                height={1200}
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
           </motion.div>
 
           {/* Right: Content */}

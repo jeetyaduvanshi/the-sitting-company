@@ -8,7 +8,7 @@ import { Check, Phone, ArrowRight, CheckCircle2 } from "lucide-react";
 import { trackWhatsAppClick } from "@/lib/metaPixel";
 
 const benefits = [
-  "Minimum Order: 10+ Chairs",
+  "Minimum Order: 6+ Chairs",
   "Custom Requirements Accepted",
   "PAN India Delivery Available",
   "Dedicated Account Support",
@@ -41,16 +41,23 @@ export default function BulkOrder() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col items-start pt-2 sm:pt-4"
         >
-          <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#2A1F14] mb-3 inline-block">
-            Commercial &amp; Contract
-          </span>
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <span className="inline-block px-4 py-1.5 rounded-md bg-[#140E0A] text-[#E6C76E] text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] shadow-md">
+              Min. 6+ Chairs
+            </span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2A1F14]">
+              Commercial &amp; Contract
+            </span>
+          </div>
 
           <h2
             className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#140E0A] leading-[1.04] mb-6"
             style={{ fontFamily: "var(--font-jakarta)" }}
           >
-            CHAIRS FOR <br className="hidden sm:inline" />
-            YOUR BUSINESS
+            BULK ORDERS <br className="hidden sm:inline" />
+            <span className="text-[#2A1F14]/85 text-3xl sm:text-4xl lg:text-5xl">
+              FOR YOUR BUSINESS
+            </span>
           </h2>
 
           <p className="text-sm sm:text-base text-[#241A12] max-w-xl leading-relaxed mb-8 font-medium">
@@ -150,9 +157,17 @@ function EnquiryForm() {
 
   return (
     <div className="flex flex-col w-full min-w-0">
-      <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C9A84C] block mb-5">
-        REQUEST A BULK ORDER
-      </span>
+      <div className="mb-6 pb-4 border-b border-[#C9A84C]/30">
+        <span className="inline-block px-3 py-1 mb-2 rounded bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#E6C76E]">
+          Min. 6 Chairs · Best Wholesale Price
+        </span>
+        <h3
+          className="text-xl sm:text-2xl font-extrabold uppercase tracking-[0.06em] text-[#E6C76E] leading-tight"
+          style={{ fontFamily: "var(--font-jakarta)" }}
+        >
+          Request a Bulk Order
+        </h3>
+      </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -200,13 +215,13 @@ function EnquiryForm() {
           </div>
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">
-              Est. Quantity * (Min: 10)
+              Est. Quantity * (Min: 6)
             </label>
             <input
               type="number"
-              placeholder="10"
+              placeholder="6"
               required
-              min="10"
+              min="6"
               value={formData.quantity}
               onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
               className="bg-[#1D150B] border border-[#2D2115] focus:border-[#C9A84C] text-[#FAF7F2] placeholder:text-stone-600 focus:outline-none px-3.5 py-2.5 rounded text-xs w-full transition-colors"
@@ -245,22 +260,16 @@ function EnquiryForm() {
           </span>
           <div className="flex flex-col gap-1 w-full">
             <Link
+              href="tel:+919718375640"
+              className="text-xs font-bold text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
+            >
+              +91 97183 75640
+            </Link>
+            <Link
               href="tel:+919868705995"
               className="text-xs font-bold text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
             >
               +91 98687 05995
-            </Link>
-            <Link
-              href="tel:+919810964905"
-              className="text-xs font-bold text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
-            >
-              +91 98109 64905
-            </Link>
-            <Link
-              href="tel:+917678497341"
-              className="text-xs font-bold text-[#FAF7F2] hover:text-[#C9A84C] transition-colors"
-            >
-              +91 76784 97341
             </Link>
           </div>
         </div>

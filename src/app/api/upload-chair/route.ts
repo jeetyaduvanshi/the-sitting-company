@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile } from "fs/promises";
-import path from "path";
+import { revalidatePath } from "next/cache";
 import { v2 as cloudinary } from "cloudinary";
 import clientPromise from "@/lib/mongodb";
+
+function revalidateCatalog() {
+  revalidatePath("/");
+  revalidatePath("/most-loved-chairs");
+  revalidatePath("/category/[slug]", "page");
+}
 
 // Configure Cloudinary
 cloudinary.config({
@@ -43,33 +48,37 @@ export async function GET(request: NextRequest) {
     // Sort: showpiece products first, then by newest
     const docs = await col.find(query).sort({ isShowpiece: -1, createdAt: -1 }).toArray();
 
-    // Auto-seed from products.json only when fetching ALL products and collection is empty
-    if (!categoryFilter && docs.length === 0) {
-      const filePath = path.join(process.cwd(), "src", "data", "products.json");
-      const raw = await readFile(filePath, "utf-8");
-      const seed = JSON.parse(raw);
-      const seeded = seed.map((p: Record<string, unknown>) => ({
-        ...p,
-        // Normalise field names on seed
-        amazonLink: p.amazonLink ?? p.amazonUrl ?? "#",
-        flipkartLink: p.flipkartLink ?? p.flipkartUrl ?? "#",
-        createdAt: new Date(),
-      }));
-      await col.insertMany(seeded);
-      return NextResponse.json(seeded);
-    }
-
-    return NextResponse.json(docs);
+    return NextResponse.json(docs, {
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+      },
+    });
   } catch (err) {
     console.error("GET /api/upload-chair error:", err);
-    // Resilient fallback to static file
-    try {
-      const filePath = path.join(process.cwd(), "src", "data", "products.json");
-      const raw = await readFile(filePath, "utf-8");
-      return NextResponse.json(JSON.parse(raw));
-    } catch {
-      return NextResponse.json({ error: "Failed to read products" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to read products" }, { status: 500 });
+  }
+}
+
+function isSafePublicImageUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.endsWith(".local") ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+    ) {
+      return false;
     }
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -88,22 +97,23 @@ export async function POST(request: NextRequest) {
 
     const name        = (formData.get("name") as string)?.trim();
     const category    = (formData.get("category") as string)?.trim();
-    const description = (formData.get("description") as string)?.trim();
-    const price       = (formData.get("price") as string)?.trim();
+    const description = (formData.get("description") as string)?.trim() || "";
+    const price       = (formData.get("price") as string)?.trim() || "";
     const amazonLink  = (formData.get("amazonLink") as string)?.trim() || "#";
     const flipkartLink= (formData.get("flipkartLink") as string)?.trim() || "#";
     const tag         = (formData.get("tag") as string)?.trim() || "";
     const imageFile   = formData.get("image") as File | null;
+    const imageUrlIn  = (formData.get("imageUrl") as string)?.trim() || "";
 
-    if (!name || !category || !description || !price) {
+    if (!name || !category || !description) {
       return NextResponse.json(
-        { error: "Name, category, description, and price are required." },
+        { error: "Name, category, and description are required." },
         { status: 400 }
       );
     }
 
-    // Stage 1: Upload image to Cloudinary
-    let imageUrl = "/images/monarch_executive.webp";
+    // Stage 1: Upload image to Cloudinary (either uploaded File OR remote imageUrl)
+    let imageUrl = "";
     let cloudinaryPublicId = "";
 
     if (imageFile && imageFile.size > 0) {
@@ -121,6 +131,58 @@ export async function POST(request: NextRequest) {
           { status: 500 }
         );
       }
+    } else if (imageUrlIn) {
+      if (!isSafePublicImageUrl(imageUrlIn)) {
+        return NextResponse.json(
+          { error: "Invalid image URL. Please use a public https:// image link or upload a photo." },
+          { status: 400 }
+        );
+      }
+      try {
+        const imgRes = await fetch(imageUrlIn, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (compatible; SittingCompanyImporter/1.0)",
+            Accept: "image/*",
+          },
+          redirect: "error",
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!imgRes.ok) {
+          return NextResponse.json(
+            { error: `Could not download image from URL (HTTP ${imgRes.status}). Please upload the photo directly.` },
+            { status: 400 }
+          );
+        }
+        const contentType = imgRes.headers.get("content-type") || "";
+        if (!contentType.startsWith("image/")) {
+          return NextResponse.json(
+            { error: "The URL did not return a valid image file. Please copy the direct image address or upload a photo." },
+            { status: 400 }
+          );
+        }
+        const bytes = await imgRes.arrayBuffer();
+        if (bytes.byteLength === 0 || bytes.byteLength > 10 * 1024 * 1024) {
+          return NextResponse.json(
+            { error: "Image from URL is empty or larger than 10MB." },
+            { status: 400 }
+          );
+        }
+        const result = await uploadToCloudinary(Buffer.from(bytes));
+        imageUrl = result.secure_url;
+        cloudinaryPublicId = result.public_id;
+      } catch (urlErr: unknown) {
+        const msg = urlErr instanceof Error ? urlErr.message : String(urlErr);
+        console.error("Remote image import failed:", msg);
+        return NextResponse.json(
+          { error: "Could not fetch image from that URL. Please choose the photo manually." },
+          { status: 400 }
+        );
+      }
+    } else {
+      return NextResponse.json(
+        { error: "Please provide a chair image (upload photo or paste image URL)." },
+        { status: 400 }
+      );
     }
 
     // Stage 2: Save to MongoDB
@@ -153,6 +215,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    revalidateCatalog();
     return NextResponse.json({ success: true, product: newProduct }, { status: 201 });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -204,6 +267,7 @@ export async function PATCH(request: NextRequest) {
     await col.updateOne({ id }, { $set: update });
 
     const updated = await col.findOne({ id });
+    revalidateCatalog();
     return NextResponse.json({ success: true, product: updated });
   } catch (err) {
     console.error("PATCH /api/upload-chair error:", err);
@@ -238,6 +302,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     await col.deleteOne({ id });
+    revalidateCatalog();
     return NextResponse.json({ success: true, deleted: id });
   } catch (err) {
     console.error("DELETE /api/upload-chair error:", err);

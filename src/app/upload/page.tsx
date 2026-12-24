@@ -23,10 +23,12 @@ import {
   LogOut,
   Phone,
   ExternalLink,
+  FileSpreadsheet,
 } from "lucide-react";
+import BulkImportTab from "@/components/BulkImportTab";
 
 type FormState = "idle" | "loading" | "success" | "error";
-type Tab = "upload" | "manage" | "callbacks";
+type Tab = "upload" | "import" | "manage" | "callbacks";
 
 interface Product {
   id: string;
@@ -621,6 +623,119 @@ function ManageTab() {
   );
 }
 
+const MAX_IMAGE_DIMENSION = 1600;
+const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Safely under Vercel's 4.5MB body limit
+
+const formatFileSize = (bytes: number): string => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+};
+
+const isHeicFile = (file: File): boolean =>
+  file.type === "image/heic" ||
+  file.type === "image/heif" ||
+  /\.(heic|heif)$/i.test(file.name);
+
+const drawToCanvas = (
+  img: HTMLImageElement,
+  width: number,
+  height: number,
+  fillWhite: boolean
+): HTMLCanvasElement | null => {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  if (fillWhite) {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.drawImage(img, 0, 0, width, height);
+  return canvas;
+};
+
+const canvasToBlob = (
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality?: number
+): Promise<Blob | null> =>
+  new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+
+async function compressImage(file: File): Promise<File> {
+  const objectUrl = URL.createObjectURL(file);
+  let img: HTMLImageElement;
+  try {
+    img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not decode image"));
+      el.src = objectUrl;
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+
+  let { naturalWidth: width, naturalHeight: height } = img;
+  if (!width || !height) {
+    throw new Error("Invalid image dimensions");
+  }
+
+  const maxSide = Math.max(width, height);
+  if (maxSide > MAX_IMAGE_DIMENSION) {
+    const scale = MAX_IMAGE_DIMENSION / maxSide;
+    width = Math.round(width * scale);
+    height = Math.round(height * scale);
+  }
+
+  const isPng = file.type === "image/png" || /\.png$/i.test(file.name);
+  const heic = isHeicFile(file);
+
+  // Small PNGs within dimensions can be kept as-is to preserve transparency
+  if (isPng && maxSide <= MAX_IMAGE_DIMENSION && file.size <= 1.5 * 1024 * 1024) {
+    return file;
+  }
+
+  // Try PNG first if original was PNG (preserves transparency)
+  let outputType: "image/png" | "image/jpeg" = isPng ? "image/png" : "image/jpeg";
+  let canvas = drawToCanvas(img, width, height, outputType === "image/jpeg");
+  if (!canvas) return file;
+
+  let blob = await canvasToBlob(canvas, outputType, outputType === "image/jpeg" ? 0.82 : undefined);
+
+  // Fallback to JPEG if PNG is still heavy
+  if (!blob || (outputType === "image/png" && blob.size > 1.5 * 1024 * 1024)) {
+    outputType = "image/jpeg";
+    canvas = drawToCanvas(img, width, height, true);
+    if (!canvas) return file;
+    blob = await canvasToBlob(canvas, outputType, 0.82);
+  }
+
+  // Stronger compression if still above Vercel's safe upload threshold
+  if (blob && blob.size > MAX_UPLOAD_BYTES) {
+    outputType = "image/jpeg";
+    canvas = drawToCanvas(img, width, height, true);
+    if (!canvas) return file;
+    blob = await canvasToBlob(canvas, outputType, 0.65);
+  }
+
+  if (!blob) return file;
+
+  // Keep original if it was already smaller, not HEIC, and safely under upload limit
+  if (!heic && file.size <= MAX_UPLOAD_BYTES && blob.size >= file.size && maxSide <= MAX_IMAGE_DIMENSION) {
+    return file;
+  }
+
+  const ext = outputType === "image/png" ? "png" : "jpg";
+  const baseName = file.name.replace(/\.[^.]+$/, "") || "chair";
+  return new File([blob], `${baseName}.${ext}`, {
+    type: outputType,
+    lastModified: Date.now(),
+  });
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // UPLOAD FORM (Mobile-Optimized Stepper & Input Layout)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -628,9 +743,12 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
   const [formState, setFormState]       = useState<FormState>("idle");
   const [errorMsg, setErrorMsg]         = useState("");
   const [imageFile, setImageFile]       = useState<File | null>(null);
+  const [originalSize, setOriginalSize] = useState<number | null>(null);
+  const [compressing, setCompressing]   = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging]     = useState(false);
   const fileInputRef                    = useRef<HTMLInputElement>(null);
+  const previewUrlRef                   = useRef<string | null>(null);
 
   const [name,          setName]          = useState("");
   const [category,      setCategory]      = useState("");
@@ -641,34 +759,71 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
   const [tag,           setTag]           = useState("");
   const [step,          setStep]          = useState<1 | 2>(1);
 
-  const handleFile = useCallback((file: File) => {
-    if (!file.type.startsWith("image/")) {
-      setErrorMsg("Please upload a valid image file (JPG, PNG, WEBP).");
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const handleFile = useCallback(async (file: File) => {
+    const heic = isHeicFile(file);
+    if (!file.type.startsWith("image/") && !heic) {
+      setErrorMsg("Please upload a valid image file (JPG, PNG, WEBP, HEIC).");
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setErrorMsg("Image size must be under 10MB.");
+    if (file.size > MAX_INPUT_BYTES) {
+      setErrorMsg("Image size must be under 25MB.");
       return;
     }
+
     setErrorMsg("");
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+    setCompressing(true);
+
+    try {
+      const processed = await compressImage(file);
+      if (processed.size > MAX_UPLOAD_BYTES) {
+        setErrorMsg("Photo is still too large after compression (> 4MB). Please crop or choose another image.");
+        return;
+      }
+
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+      const nextPreview = URL.createObjectURL(processed);
+      previewUrlRef.current = nextPreview;
+
+      setOriginalSize(file.size);
+      setImageFile(processed);
+      setImagePreview(nextPreview);
+    } catch {
+      setErrorMsg(
+        heic
+          ? "This browser cannot convert HEIC photos directly. Please select a JPG/PNG photo or take a screenshot and upload it."
+          : "Could not process this image. Please try a different JPG, PNG, or WEBP photo."
+      );
+    } finally {
+      setCompressing(false);
+    }
   }, []);
 
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) handleFile(file);
+    if (file) void handleFile(file);
   };
 
   const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) handleFile(file);
+    if (file) void handleFile(file);
+    e.target.value = "";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (compressing)         { setErrorMsg("Please wait while the photo is being optimized."); return; }
     if (!name.trim())        { setErrorMsg("Chair name is required."); return; }
     if (!category)           { setErrorMsg("Please select a category."); return; }
     if (!description.trim()) { setErrorMsg("Description is required."); return; }
@@ -864,7 +1019,14 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
                       : "border-[#DDD7CC] hover:border-[#C9A84C] bg-[#FAF7F2]"
                   }`}
                 >
-                  {imagePreview ? (
+                  {compressing ? (
+                    <div className="flex flex-col items-center gap-2.5 p-4 text-center select-none">
+                      <RefreshCw size={24} className="animate-spin text-[#C9A84C]" />
+                      <p className="text-xs font-bold uppercase tracking-wider text-stone-600">
+                        Optimizing photo for upload...
+                      </p>
+                    </div>
+                  ) : imagePreview ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -896,26 +1058,28 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
                         </p>
                       </div>
                       <p className="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-stone-400">
-                        JPG · PNG · WEBP · Max 10MB
+                        JPG · PNG · WEBP · HEIC · Auto-compressed
                       </p>
                     </div>
                   )}
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                     className="hidden"
                     onChange={onFileChange}
                   />
                 </div>
 
                 {imageFile && (
-                  <div className="mt-2.5 flex items-center justify-between px-3 py-2 bg-[#FAF7F2] border border-[#E8E3DA] rounded text-xs text-stone-600">
-                    <span className="font-semibold truncate max-w-[200px] sm:max-w-[240px] text-stone-800">
+                  <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 bg-[#FAF7F2] border border-[#E8E3DA] rounded text-xs text-stone-600">
+                    <span className="font-semibold truncate max-w-[170px] sm:max-w-[220px] text-stone-800">
                       {imageFile.name}
                     </span>
-                    <span className="text-stone-400 font-mono text-[10px] sm:text-[11px] flex-shrink-0">
-                      {(imageFile.size / 1024 / 1024).toFixed(2)} MB
+                    <span className="text-stone-500 font-mono text-[10px] sm:text-[11px] flex-shrink-0">
+                      {originalSize && originalSize > imageFile.size
+                        ? `${formatFileSize(originalSize)} → ${formatFileSize(imageFile.size)}`
+                        : formatFileSize(imageFile.size)}
                     </span>
                   </div>
                 )}
@@ -1028,7 +1192,7 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
               {/* Submit CTA */}
               <button
                 type="submit"
-                disabled={formState === "loading"}
+                disabled={formState === "loading" || compressing}
                 className="w-full py-3.5 sm:py-4 bg-[#111111] hover:bg-[#C9A84C] text-white hover:text-[#111111] font-bold text-xs sm:text-sm uppercase tracking-[0.16em] rounded-md transition-all shadow-sm disabled:opacity-50 flex items-center justify-center gap-2 min-h-[48px] mt-1"
               >
                 {formState === "loading" ? (
@@ -1248,7 +1412,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
     if (password.trim() === ADMIN_PASSWORD) {
       setError(false);
       try {
-        sessionStorage.setItem("tsc_admin_auth", "true");
+        localStorage.setItem("tsc_admin_auth", "true");
       } catch {
         // storage fallback
       }
@@ -1376,7 +1540,7 @@ export default function UploadPage() {
 
   useEffect(() => {
     try {
-      const authed = sessionStorage.getItem("tsc_admin_auth") === "true";
+      const authed = localStorage.getItem("tsc_admin_auth") === "true";
       setIsAuthenticated(authed);
     } catch {
       setIsAuthenticated(false);
@@ -1385,7 +1549,7 @@ export default function UploadPage() {
 
   const handleLogout = () => {
     try {
-      sessionStorage.removeItem("tsc_admin_auth");
+      localStorage.removeItem("tsc_admin_auth");
     } catch {
       // ignore
     }
@@ -1474,16 +1638,17 @@ export default function UploadPage() {
 
           {/* Tab Switcher (Segmented Control — Responsive on all screens) */}
           <div className="flex justify-center mb-6 sm:mb-10">
-            <div className="bg-[#EFEAE1] p-1 sm:p-1.5 rounded-lg border border-[#E2DDD3] flex gap-1 w-full max-w-xl">
+            <div className="bg-[#EFEAE1] p-1 sm:p-1.5 rounded-lg border border-[#E2DDD3] grid grid-cols-4 gap-1 w-full max-w-2xl">
               {([
-                { key: "upload", label: "Upload", labelFull: "Upload New Chair", icon: <Plus size={14} /> },
-                { key: "manage", label: "Manage", labelFull: "Manage Chairs", icon: <Layers size={14} /> },
-                { key: "callbacks", label: "Callbacks", labelFull: "Callback Requests", icon: <PhoneCall size={14} /> },
+                { key: "upload", label: "Upload", labelFull: "Upload Chair", icon: <Plus size={14} /> },
+                { key: "import", label: "Import", labelFull: "Bulk Import", icon: <FileSpreadsheet size={14} /> },
+                { key: "manage", label: "Manage", labelFull: "Manage", icon: <Layers size={14} /> },
+                { key: "callbacks", label: "Calls", labelFull: "Callbacks", icon: <PhoneCall size={14} /> },
               ] as const).map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => { setActiveTab(tab.key as Tab); setSuccessData(null); }}
-                  className={`flex flex-1 items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 sm:px-4 rounded-md text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all min-h-[40px] whitespace-nowrap ${
+                  className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 rounded-md text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all min-h-[40px] whitespace-nowrap ${
                     activeTab === tab.key
                       ? "bg-[#111111] text-white shadow-sm"
                       : "text-stone-600 hover:text-stone-900"
@@ -1549,6 +1714,8 @@ export default function UploadPage() {
             </div>
           ) : activeTab === "upload" ? (
             <UploadForm onSuccess={handleUploadSuccess} />
+          ) : activeTab === "import" ? (
+            <BulkImportTab compressImage={compressImage} />
           ) : activeTab === "manage" ? (
             <ManageTab />
           ) : (

@@ -1,30 +1,38 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { categories } from "@/data/categories";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import FloatingElements from "@/components/FloatingElements";
+import type { SerializedProduct } from "@/lib/catalog";
 import {
   trackViewContent,
   trackAmazonClick,
   trackFlipkartClick,
+  trackWhatsAppClick,
 } from "@/lib/metaPixel";
 
-interface Product {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  price?: string;
-  image: string;
-  amazonLink?: string;
-  flipkartLink?: string;
-  tag?: string;
+function isValidHttpUrl(url?: string): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  return trimmed !== "" && trimmed !== "#" && /^https?:\/\//i.test(trimmed);
 }
+
+type Product = SerializedProduct;
+
+const CATEGORY_LINKS = [
+  { id: "folding-chairs", name: "Folding Chairs" },
+  { id: "office-chairs", name: "Office Chairs" },
+  { id: "boss-chairs", name: "Boss Chairs" },
+  { id: "ergonomic-chairs", name: "Ergonomic Chairs" },
+  { id: "visitor-conference", name: "Visitor & Conference" },
+  { id: "bar-stools", name: "Bar Stools" },
+  { id: "gaming-chairs", name: "Gaming Chairs" },
+];
 
 // ─── Tag Badge ────────────────────────────────────────────────────────────────
 function TagBadge({ tag }: { tag: string }) {
@@ -32,17 +40,18 @@ function TagBadge({ tag }: { tag: string }) {
     <span
       style={{
         position: "absolute",
-        top: "0.75rem",
-        right: "0.75rem",
+        top: "0.6rem",
+        right: "0.6rem",
         zIndex: 10,
-        fontSize: "0.65rem",
+        fontSize: "0.6rem",
         fontWeight: 700,
-        letterSpacing: "0.14em",
+        letterSpacing: "0.12em",
         textTransform: "uppercase",
-        padding: "0.3rem 0.65rem",
+        padding: "0.25rem 0.55rem",
         background: "var(--amber)",
         color: "#fff",
         borderRadius: "2px",
+        boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
       }}
     >
       {tag}
@@ -50,33 +59,35 @@ function TagBadge({ tag }: { tag: string }) {
   );
 }
 
-// ─── Product Card ─────────────────────────────────────────────────────────────
+// ─── Product Card (Compact E-Commerce Format) ─────────────────────────────────
 function ProductCard({
   product,
+  priority = false,
   onAmazonClick,
   onFlipkartClick,
 }: {
   product: Product;
+  priority?: boolean;
   onAmazonClick: () => void;
   onFlipkartClick: () => void;
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       style={{
         background: "var(--white)",
         border: "1px solid var(--border)",
-        borderRadius: "4px",
+        borderRadius: "6px",
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
         position: "relative",
-        transition: "transform 0.45s cubic-bezier(0.22,1,0.36,1), border-color 0.3s ease",
+        transition: "transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease",
       }}
-      whileHover={{ y: -4 }}
-      className="group"
+      whileHover={{ y: -3 }}
+      className="group hover:shadow-md"
     >
       {/* Tag */}
       {product.tag && <TagBadge tag={product.tag} />}
@@ -87,52 +98,52 @@ function ProductCard({
           src={product.image}
           alt={product.name}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="cat-card-img object-cover"
+          priority={priority}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="cat-card-img object-cover object-center"
         />
       </div>
 
       {/* Content */}
-      <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", flex: 1 }}>
-        {/* Category pill */}
-        <span
-          style={{
-            fontSize: "0.65rem",
-            fontWeight: 700,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: "var(--muted)",
-            display: "block",
-            marginBottom: "0.4rem",
-          }}
-        >
-          {product.category}
-        </span>
-
+      <div style={{ padding: "1rem 1.125rem", display: "flex", flexDirection: "column", flex: 1 }}>
         {/* Name */}
         <h3
           style={{
-            fontSize: "1.125rem",
+            fontSize: "1rem",
             fontWeight: 700,
             letterSpacing: "-0.01em",
             color: "var(--ink)",
-            lineHeight: 1.25,
-            marginBottom: "0.6rem",
+            lineHeight: 1.3,
+            marginBottom: "0.35rem",
           }}
         >
           {product.name}
         </h3>
 
-        {/* Description */}
+        {/* Price if present */}
+        {product.price && product.price !== "0" && product.price !== "₹0" && (
+          <p
+            style={{
+              fontSize: "0.95rem",
+              fontWeight: 800,
+              color: "var(--ink)",
+              marginBottom: "0.4rem",
+            }}
+          >
+            {product.price.startsWith("₹") ? product.price : `₹${product.price}`}
+          </p>
+        )}
+
+        {/* Description (compact 2-line clamp) */}
         <p
           style={{
-            fontSize: "0.9rem",
-            lineHeight: 1.6,
+            fontSize: "0.82rem",
+            lineHeight: 1.5,
             color: "#666",
-            marginBottom: "1.25rem",
+            marginBottom: "0.75rem",
             flex: 1,
             display: "-webkit-box",
-            WebkitLineClamp: 3,
+            WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
           }}
@@ -140,107 +151,118 @@ function ProductCard({
           {product.description}
         </p>
 
-        {/* Bulk note */}
-        <div
+        {/* Compact Bulk Note (Clickable straight to Bulk Order form) */}
+        <Link
+          href="/#bulk-orders"
           style={{
-            marginBottom: "1rem",
-            padding: "0.65rem 0.875rem",
+            display: "block",
+            marginBottom: "0.75rem",
+            padding: "0.4rem 0.65rem",
             border: "1px solid var(--border)",
             borderRadius: "3px",
             background: "var(--cream)",
+            textDecoration: "none",
           }}
         >
-          <p style={{ fontSize: "0.8rem", color: "#666", lineHeight: 1.5 }}>
-            📦 <strong style={{ color: "var(--ink)" }}>Bulk Orders Available</strong> — Contact us for special pricing
+          <p style={{ fontSize: "0.72rem", color: "#555", lineHeight: 1.35 }}>
+            📦 <strong style={{ color: "var(--ink)" }}>Bulk Orders (6+)</strong> — Special pricing →
           </p>
-        </div>
+        </Link>
 
-        {/* Buy Buttons */}
+        {/* Buy Buttons (Only show valid links — never dead '#' links) */}
         <div style={{ display: "flex", gap: "0.5rem", marginTop: "auto" }}>
-          <a
-            href={product.amazonLink || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onAmazonClick}
-            style={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "0.4rem",
-              padding: "0.65rem",
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              background: "#FF9900",
-              color: "#000",
-              borderRadius: "3px",
-              textDecoration: "none",
-              transition: "opacity 0.2s ease",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-          >
-            Amazon
-          </a>
-          <a
-            href={product.flipkartLink || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onFlipkartClick}
-            style={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "0.4rem",
-              padding: "0.65rem",
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              background: "#2874F0",
-              color: "#fff",
-              borderRadius: "3px",
-              textDecoration: "none",
-              transition: "opacity 0.2s ease",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-          >
-            Flipkart
-          </a>
+          {isValidHttpUrl(product.amazonLink) && (
+            <a
+              href={product.amazonLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onAmazonClick}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "0.55rem",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                background: "#FF9900",
+                color: "#000",
+                borderRadius: "3px",
+                textDecoration: "none",
+                transition: "opacity 0.2s ease",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            >
+              Amazon
+            </a>
+          )}
+          {isValidHttpUrl(product.flipkartLink) && (
+            <a
+              href={product.flipkartLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onFlipkartClick}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "0.55rem",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                background: "#2874F0",
+                color: "#fff",
+                borderRadius: "3px",
+                textDecoration: "none",
+                transition: "opacity 0.2s ease",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            >
+              Flipkart
+            </a>
+          )}
+          {!isValidHttpUrl(product.amazonLink) && !isValidHttpUrl(product.flipkartLink) && (
+            <a
+              href={`https://wa.me/919868705995?text=${encodeURIComponent(
+                `Hello, I am interested in ${product.name} (${product.category}) from The Sitting Company.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={trackWhatsAppClick}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "0.55rem",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                background: "#25D366",
+                color: "#fff",
+                borderRadius: "3px",
+                textDecoration: "none",
+                transition: "opacity 0.2s ease",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            >
+              Enquire on WhatsApp
+            </a>
+          )}
         </div>
       </div>
 
       {/* Bottom amber accent line on hover */}
       <div className="cat-card-accent-line" />
     </motion.div>
-  );
-}
-
-// ─── Skeleton Card ────────────────────────────────────────────────────────────
-function SkeletonCard() {
-  return (
-    <div
-      style={{
-        background: "var(--white)",
-        border: "1px solid var(--border)",
-        borderRadius: "4px",
-        overflow: "hidden",
-        animation: "pulse 1.5s ease-in-out infinite",
-      }}
-    >
-      <div style={{ aspectRatio: "4/3", background: "#ede9e1" }} />
-      <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-        <div style={{ height: "10px", background: "var(--border)", borderRadius: "2px", width: "30%" }} />
-        <div style={{ height: "18px", background: "var(--border)", borderRadius: "2px", width: "75%" }} />
-        <div style={{ height: "12px", background: "var(--border)", borderRadius: "2px", width: "100%" }} />
-        <div style={{ height: "12px", background: "var(--border)", borderRadius: "2px", width: "85%" }} />
-        <div style={{ height: "40px", background: "var(--border)", borderRadius: "3px", width: "100%", marginTop: "0.5rem" }} />
-      </div>
-    </div>
   );
 }
 
@@ -256,31 +278,31 @@ function EmptyState({ categoryName }: { categoryName: string }) {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "6rem 0",
+        padding: "5rem 0",
         textAlign: "center",
       }}
     >
       <div
         style={{
-          width: "5rem",
-          height: "5rem",
+          width: "4.5rem",
+          height: "4.5rem",
           borderRadius: "50%",
           border: "1px solid var(--border)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          marginBottom: "2rem",
+          marginBottom: "1.5rem",
           background: "var(--cream)",
         }}
       >
-        <svg width="28" height="28" fill="none" stroke="var(--muted)" strokeWidth="1.5" viewBox="0 0 24 24">
+        <svg width="24" height="24" fill="none" stroke="var(--muted)" strokeWidth="1.5" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
         </svg>
       </div>
-      <h3 style={{ fontSize: "1.75rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--ink)", marginBottom: "0.75rem" }}>
+      <h3 style={{ fontSize: "1.5rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--ink)", marginBottom: "0.5rem" }}>
         Coming Soon
       </h3>
-      <p style={{ fontSize: "1rem", color: "#666", maxWidth: "36ch", lineHeight: 1.65, marginBottom: "2rem" }}>
+      <p style={{ fontSize: "0.95rem", color: "#666", maxWidth: "36ch", lineHeight: 1.6, marginBottom: "1.75rem" }}>
         Our team is curating the finest <strong style={{ color: "var(--amber)" }}>{categoryName}</strong> for you. Check back soon.
       </p>
       <Link href="/#collections" className="tsc-btn tsc-btn--outline" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
@@ -295,18 +317,13 @@ function EmptyState({ categoryName }: { categoryName: string }) {
 export default function CategoryPageClient({
   slug,
   categoryName,
+  initialProducts,
 }: {
   slug: string;
   categoryName: string;
+  initialProducts: Product[];
 }) {
-  const categoryMeta = categories.find((c) => c.id === slug);
-  const fallbackImage = categoryMeta?.image || "/images/monarch_executive.webp";
-
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const heroImage = products.length > 0 ? products[0].image : fallbackImage;
+  const products = initialProducts;
   const viewContentFiredRef = useRef(false);
 
   useEffect(() => {
@@ -314,186 +331,183 @@ export default function CategoryPageClient({
   }, [categoryName]);
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await fetch(`/api/upload-chair?category=${encodeURIComponent(categoryName)}`);
-        if (!res.ok) throw new Error("Failed to fetch products");
-        const data = await res.json();
-        const fetched: Product[] = Array.isArray(data) ? data : [];
-        setProducts(fetched);
-        if (fetched.length > 0 && !viewContentFiredRef.current) {
-          viewContentFiredRef.current = true;
-          trackViewContent(categoryName);
-        }
-      } catch (err) {
-        console.error(err);
-        setError("Could not load products. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
-  }, [categoryName]);
+    if (products.length > 0 && !viewContentFiredRef.current) {
+      viewContentFiredRef.current = true;
+      trackViewContent(categoryName);
+    }
+  }, [categoryName, products.length]);
 
   return (
     <>
+      <FloatingElements />
       <Navbar />
 
-      {/* ── Page Hero: Editorial cream header (no dark overlay) ── */}
+      {/* ── Compact Category Header (Products immediately visible above the fold) ── */}
       <section
         style={{
-          paddingTop: "calc(68px + 3.5rem)",
-          paddingBottom: "3.5rem",
+          paddingTop: "calc(68px + 1.15rem)",
+          paddingBottom: "1.1rem",
           background: "var(--cream)",
           borderBottom: "1px solid var(--border)",
         }}
       >
         <div className="tsc-container">
-          {/* Back link */}
-          <Link
-            href="/#collections"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.4rem",
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "var(--muted)",
-              textDecoration: "none",
-              marginBottom: "1.5rem",
-              transition: "color 0.2s ease",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted)")}
-          >
-            <ArrowLeft size={13} />
-            Back to Collections
-          </Link>
-
-          {/* Breadcrumb */}
-          <nav
+          {/* Top Breadcrumb + Back inline */}
+          <div
             style={{
               display: "flex",
               alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
               gap: "0.5rem",
-              fontSize: "0.7rem",
-              fontWeight: 600,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "var(--muted)",
-              marginBottom: "1.5rem",
+              marginBottom: "0.6rem",
             }}
           >
-            <Link href="/" style={{ color: "var(--muted)", textDecoration: "none" }}>Home</Link>
-            <span>›</span>
-            <Link href="/#collections" style={{ color: "var(--muted)", textDecoration: "none" }}>Collections</Link>
-            <span>›</span>
-            <span style={{ color: "var(--amber)" }}>{categoryName}</span>
-          </nav>
+            <nav
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                fontSize: "0.68rem",
+                fontWeight: 600,
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                color: "var(--muted)",
+              }}
+            >
+              <Link href="/" style={{ color: "var(--muted)", textDecoration: "none" }}>
+                Home
+              </Link>
+              <span>›</span>
+              <Link href="/#collections" style={{ color: "var(--muted)", textDecoration: "none" }}>
+                Collections
+              </Link>
+              <span>›</span>
+              <span style={{ color: "var(--amber)" }}>{categoryName}</span>
+            </nav>
 
-          {/* Title block */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            <Link
+              href="/#collections"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.3rem",
+                fontSize: "0.68rem",
+                fontWeight: 700,
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                color: "var(--ink)",
+                textDecoration: "none",
+                opacity: 0.7,
+              }}
+            >
+              <ArrowLeft size={12} />
+              All Collections
+            </Link>
+          </div>
+
+          {/* Title + Product Count inline */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              flexWrap: "wrap",
+              gap: "0.75rem",
+              marginBottom: "0.9rem",
+            }}
           >
-            <span className="tsc-label tsc-label--amber" style={{ display: "block", marginBottom: "0.75rem" }}>
-              Collection
-            </span>
             <h1
               style={{
-                fontSize: "clamp(2.25rem, 5vw, 4rem)",
+                fontSize: "clamp(1.6rem, 3vw, 2.35rem)",
                 fontWeight: 800,
                 letterSpacing: "-0.025em",
-                lineHeight: 1.05,
+                lineHeight: 1.1,
                 color: "var(--ink)",
-                marginBottom: "0.75rem",
               }}
             >
               {categoryName}
             </h1>
-            {!loading && (
-              <p style={{ fontSize: "1rem", color: "var(--muted)", marginTop: "0.5rem" }}>
-                {products.length === 0
-                  ? "No products yet"
-                  : `${products.length} ${products.length === 1 ? "Product" : "Products"}`}
-              </p>
-            )}
-          </motion.div>
+            <span
+              style={{
+                fontSize: "0.75rem",
+                fontWeight: 600,
+                color: "var(--muted)",
+                background: "var(--white)",
+                border: "1px solid var(--border)",
+                padding: "0.2rem 0.6rem",
+                borderRadius: "999px",
+              }}
+            >
+              {products.length === 0
+                ? "Coming Soon"
+                : `${products.length} ${products.length === 1 ? "Product" : "Products"}`}
+            </span>
+          </div>
+
+          {/* Quick Category Switcher Pills (horizontal scroll on mobile) */}
+          <div
+            className="flex gap-2 overflow-x-auto pb-1"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
+            {CATEGORY_LINKS.map((cat) => {
+              const isActive = cat.id === slug;
+              return (
+                <Link
+                  key={cat.id}
+                  href={`/category/${cat.id}`}
+                  style={{
+                    flexShrink: 0,
+                    padding: "0.35rem 0.85rem",
+                    borderRadius: "999px",
+                    fontSize: "0.72rem",
+                    fontWeight: 600,
+                    letterSpacing: "0.02em",
+                    textDecoration: "none",
+                    whiteSpace: "nowrap",
+                    background: isActive ? "var(--ink)" : "var(--white)",
+                    color: isActive ? "var(--white)" : "var(--ink)",
+                    border: isActive ? "1px solid var(--ink)" : "1px solid var(--border)",
+                    transition: "all 0.2s ease",
+                  }}
+                >
+                  {cat.name}
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* ── Hero Image (wide, editorial) ── */}
-      <div style={{ position: "relative", height: "340px", overflow: "hidden", background: "#ede9e1" }}>
-        <Image
-          src={heroImage}
-          alt={categoryName}
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-          key={heroImage}
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: "linear-gradient(to top, rgba(250,247,242,0.5) 0%, transparent 60%)",
-          }}
-        />
-      </div>
-
-      {/* ── Products Grid ── */}
+      {/* ── Products Grid (Visible immediately without scrolling!) ── */}
       <section
         style={{
-          padding: "clamp(3rem, 5vw, 5rem) 0",
+          padding: "clamp(1.5rem, 3vw, 2.5rem) 0 clamp(3rem, 5vw, 4.5rem)",
           background: "var(--white)",
-          minHeight: "40vh",
+          minHeight: "55vh",
         }}
       >
         <div className="tsc-container">
-          {/* Error */}
-          {error && (
-            <div style={{ textAlign: "center", padding: "4rem 0" }}>
-              <p style={{ fontSize: "1rem", color: "var(--muted)" }}>{error}</p>
-            </div>
-          )}
-
-          {/* Loading skeletons */}
-          {loading && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1.5rem" }}>
-              {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
-            </div>
-          )}
-
           {/* Empty state */}
-          {!loading && !error && products.length === 0 && (
+          {products.length === 0 && (
             <EmptyState categoryName={categoryName} />
           )}
 
           {/* Product cards */}
-          {!loading && !error && products.length > 0 && (
+          {products.length > 0 && (
             <motion.div
               initial="hidden"
               animate="visible"
               variants={{
                 hidden: {},
-                visible: { transition: { staggerChildren: 0.08 } },
+                visible: { transition: { staggerChildren: 0.05 } },
               }}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-                gap: "1.5rem",
-              }}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"
             >
-              {products.map((product) => (
+              {products.map((product, index) => (
                 <ProductCard
                   key={product.id}
                   product={product}
+                  priority={index < 4}
                   onAmazonClick={() => trackAmazonClick(String(product.id), product.name)}
                   onFlipkartClick={() => trackFlipkartClick(String(product.id), product.name)}
                 />
@@ -502,8 +516,8 @@ export default function CategoryPageClient({
           )}
 
           {/* Back link */}
-          {!loading && products.length > 0 && (
-            <div style={{ textAlign: "center", marginTop: "4rem" }}>
+          {products.length > 0 && (
+            <div style={{ textAlign: "center", marginTop: "3rem" }}>
               <Link
                 href="/#collections"
                 className="tsc-btn tsc-btn--outline"

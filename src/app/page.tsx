@@ -1,5 +1,3 @@
-"use client";
-
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
@@ -11,8 +9,14 @@ import AboutStrip from "@/components/AboutStrip";
 import SocialProofBanner from "@/components/SocialProofBanner";
 import Footer from "@/components/Footer";
 import FloatingElements from "@/components/FloatingElements";
+import { getLiveCategoryData } from "@/lib/catalog";
 
-export default function Home() {
+// Always render fresh live catalog data from MongoDB on every request
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const initialCategoryData = await getLiveCategoryData();
+
   return (
     <div className="relative overflow-x-hidden" style={{ background: "var(--cream)" }}>
       {/* Floating Elements: WhatsApp + Scroll Progress */}
@@ -27,8 +31,8 @@ export default function Home() {
       {/* Ticker Strip — dark scrolling banner */}
       <Marquee />
 
-      {/* Collections — image card grid (cream) */}
-      <Categories />
+      {/* Collections — live server-rendered image card grid (cream) */}
+      <Categories initialData={initialCategoryData} />
 
       {/* What We Offer — numbered interactive list (white) */}
       <WhyChooseUs />

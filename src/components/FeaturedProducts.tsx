@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
-import { products, Product } from "@/data/products";
+import type { SerializedProduct } from "@/lib/catalog";
 import { trackAmazonClick, trackFlipkartClick } from "@/lib/metaPixel";
+
+type Product = SerializedProduct;
 
 
 // Build the unique categories list from actual products
@@ -21,25 +23,12 @@ function getUniqueCategories(prods: Product[]) {
   return cats;
 }
 
-export default function FeaturedProducts() {
-  const [productsList, setProductsList] = useState<Product[]>(products);
-
-  useEffect(() => {
-    async function fetchDynamicProducts() {
-      try {
-        const res = await fetch("/api/upload-chair");
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            setProductsList(data);
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load products dynamically:", err);
-      }
-    }
-    fetchDynamicProducts();
-  }, []);
+export default function FeaturedProducts({
+  initialProducts,
+}: {
+  initialProducts: Product[];
+}) {
+  const productsList = initialProducts;
 
   const uniqueCategories = getUniqueCategories(productsList);
   const [activeCategory, setActiveCategory] = useState<string>("All");

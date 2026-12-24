@@ -76,43 +76,22 @@ export default function Hero() {
             </div>
           </FadeUp>
 
-          {/* ── Right: Editorial Image Grid ── */}
+          {/* ── Right: Single Large Showroom Photo ── */}
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="tsc-hero__imgs"
+            className="tsc-hero__img-single"
           >
-            <div className="tsc-hero__img-tall">
-              <Image
-                src="/images/sovereign_lounge.webp"
-                alt="Sovereign Lounge Chair"
-                width={600}
-                height={800}
-                className="w-full h-full object-cover"
-                priority
-              />
-            </div>
-            <div className="tsc-hero__img-sm">
-              <Image
-                src="/images/monarch_executive.webp"
-                alt="Monarch Executive Chair"
-                width={400}
-                height={400}
-                className="w-full h-full object-cover"
-                priority
-              />
-            </div>
-            <div className="tsc-hero__img-sm">
-              <Image
-                src="/images/bar_stool.webp"
-                alt="Premium Bar Stool"
-                width={400}
-                height={400}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <Image
+              src="/images/about_showroom.jpg"
+              alt="The Sitting Company Showroom"
+              width={640}
+              height={640}
+              className="w-full h-full object-cover object-center"
+              priority
+            />
           </motion.div>
         </div>
       </div>

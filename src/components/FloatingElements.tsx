@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion, useScroll, useSpring } from "framer-motion";
+import { trackWhatsAppClick } from "@/lib/metaPixel";
 
 export default function FloatingElements() {
   const { scrollYProgress } = useScroll();
@@ -25,6 +26,7 @@ export default function FloatingElements() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contact on WhatsApp"
+        onClick={trackWhatsAppClick}
         className="tsc-whatsapp"
       >
         <svg
