@@ -78,7 +78,7 @@ export default function Footer() {
                 New Delhi, India
               </span>
               <a
-                href="https://wa.me/919868705995?text=Hello%2C%20I%20am%20interested%20in%20premium%20chairs%20from%20The%20Sitting%20Company."
+                href="https://wa.me/919718375640?text=Hello%2C%20I%20am%20interested%20in%20premium%20chairs%20from%20The%20Sitting%20Company."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="tsc-footer__connect-item"

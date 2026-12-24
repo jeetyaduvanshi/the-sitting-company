@@ -121,7 +121,7 @@ function EnquiryForm() {
       `📝 *Requirements:* ${formData.message.trim() || "None"}`;
 
     const encodedText = encodeURIComponent(messageText);
-    const whatsappUrl = `https://wa.me/919868705995?text=${encodedText}`;
+    const whatsappUrl = `https://wa.me/919718375640?text=${encodedText}`;
 
     // Track Meta pixel click event
     trackWhatsAppClick();
@@ -275,7 +275,7 @@ function EnquiryForm() {
         </div>
 
         <Link
-          href="https://wa.me/919868705995?text=Hello%2C%20I%20am%20interested%20in%20making%20a%20bulk%20enquiry%20with%20The%20Sitting%20Company."
+          href="https://wa.me/919718375640?text=Hello%2C%20I%20am%20interested%20in%20making%20a%20bulk%20enquiry%20with%20The%20Sitting%20Company."
           target="_blank"
           rel="noopener noreferrer"
           onClick={trackWhatsAppClick}

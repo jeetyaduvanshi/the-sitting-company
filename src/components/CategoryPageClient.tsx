@@ -229,7 +229,7 @@ function ProductCard({
           )}
           {!isValidHttpUrl(product.amazonLink) && !isValidHttpUrl(product.flipkartLink) && (
             <a
-              href={`https://wa.me/919868705995?text=${encodeURIComponent(
+              href={`https://wa.me/919718375640?text=${encodeURIComponent(
                 `Hello, I am interested in ${product.name} (${product.category}) from The Sitting Company.`
               )}`}
               target="_blank"
