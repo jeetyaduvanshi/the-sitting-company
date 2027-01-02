@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Check, Phone, ArrowRight, CheckCircle2 } from "lucide-react";
 import { trackWhatsAppClick } from "@/lib/metaPixel";
+import { trackGoogleAdsLeadConversion } from "@/lib/googleAds";
 
 const benefits = [
   "Minimum Order: 6+ Chairs",
@@ -123,8 +124,9 @@ function EnquiryForm() {
     const encodedText = encodeURIComponent(messageText);
     const whatsappUrl = `https://wa.me/919718375640?text=${encodedText}`;
 
-    // Track Meta pixel click event
+    // Track Meta Pixel + Google Ads Lead Conversion
     trackWhatsAppClick();
+    trackGoogleAdsLeadConversion(1.0);
 
     // Open WhatsApp in new tab
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");

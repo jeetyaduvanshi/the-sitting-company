@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Phone, Calendar, User, Clock, CheckCircle } from "lucide-react";
 import { trackLead } from "@/lib/metaPixel";
+import { trackGoogleAdsLeadConversion } from "@/lib/googleAds";
 
 
 export default function CallbackModal() {
@@ -57,8 +58,9 @@ export default function CallbackModal() {
       });
 
       if (res.ok) {
-        // Backend confirmed successful submission — fire Lead event
+        // Backend confirmed successful submission — fire Lead events
         trackLead();
+        trackGoogleAdsLeadConversion(1.0);
         setSuccess(true);
         setName("");
         setPhone("");
