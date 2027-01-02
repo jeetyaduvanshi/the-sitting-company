@@ -380,13 +380,13 @@ html { scroll-behavior: smooth; }
 /* --- Hero ------------------------------------------------- */
 .tsc-hero {
   background: var(--cream);
-  padding-top: calc(68px + clamp(3rem, 6vw, 5rem));
-  padding-bottom: clamp(3rem, 6vw, 5rem);
+  padding-top: calc(68px + clamp(1.25rem, 2.5vw, 2rem));
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
 }
 .tsc-hero__inner {
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
-  gap: clamp(2.5rem, 5vw, 5rem);
+  gap: clamp(2rem, 4vw, 4rem);
   align-items: center;
 }
 .tsc-hero__label {
@@ -396,7 +396,7 @@ html { scroll-behavior: smooth; }
   text-transform: uppercase;
   color: var(--amber);
   display: block;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 .tsc-hero__title {
   font-size: clamp(3rem, 7vw, 5.5rem);

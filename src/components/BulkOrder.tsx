@@ -130,7 +130,7 @@ export default function BulkOrder() {
                 </div>
                 <div className="text-left">
                   <span className="block text-sm sm:text-base font-extrabold uppercase tracking-wider leading-tight">
-                    WhatsApp for Quote
+                    WhatsApp to Order
                   </span>
                   <span className="block text-[11px] font-medium text-white/90">
                     +91 97183 75640 · Instant Reply
@@ -196,7 +196,7 @@ export default function BulkOrder() {
 
           <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-center gap-2 text-[11px] font-semibold text-stone-400 text-center">
             <MessageCircle size={13} className="text-[#C9A84C] flex-shrink-0" />
-            <span>Instant Wholesale Quote · PAN India Delivery · GST Billing</span>
+            <span>Easy Direct Order · PAN India Delivery · GST Billing</span>
           </div>
         </motion.div>
       </div>
