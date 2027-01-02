@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import CategoryPageClient from "@/components/CategoryPageClient";
 import { getProductsByCategory } from "@/lib/catalog";
 
-export const dynamic = "force-dynamic";
+// Fast Edge-cached ISR (auto-refreshes instantly on upload/edit/delete via revalidatePath)
+export const revalidate = 60;
 
 const slugToName: Record<string, string> = {
   "office-chairs": "Office Chairs",
@@ -27,7 +28,7 @@ function parsePriceNumber(price?: string): string | undefined {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = params.slug;
   const categoryName = slugToName[slug] || slug.replace(/-/g, " ");
-  const url = `https://thesittingcompany.com/category/${slug}`;
+  const url = `https://www.thesittingcompany.in/category/${slug}`;
 
   return {
     title: `${categoryName} Online India | Retail & Wholesale Rates | The Sitting Company`,
@@ -48,7 +49,7 @@ export default async function CategoryPage({ params }: Props) {
   const slug = params.slug;
   const categoryName = slugToName[slug] || slug.replace(/-/g, " ");
   const initialProducts = await getProductsByCategory(categoryName);
-  const pageUrl = `https://thesittingcompany.com/category/${slug}`;
+  const pageUrl = `https://www.thesittingcompany.in/category/${slug}`;
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -58,7 +59,7 @@ export default async function CategoryPage({ params }: Props) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://thesittingcompany.com",
+        item: "https://www.thesittingcompany.in",
       },
       {
         "@type": "ListItem",

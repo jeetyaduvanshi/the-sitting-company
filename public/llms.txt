@@ -3,16 +3,16 @@
 The Sitting Company is a premium seating and luxury furniture manufacturer in India, specializing in high-end ergonomic office chairs, visitor chairs, folding chairs, boss chairs, bar stools, and gaming chairs.
 
 ## Key Sections
-- Homepage: https://thesittingcompany.com - General brand overview, client ratings, and bulk order requests.
-- Most Loved Chairs: https://thesittingcompany.com/most-loved-chairs - Showcase of signature, bestsellers, and premier ergonomic chairs.
+- Homepage: https://www.thesittingcompany.in - General brand overview, client ratings, and bulk order requests.
+- Most Loved Chairs: https://www.thesittingcompany.in/most-loved-chairs - Showcase of signature, bestsellers, and premier ergonomic chairs.
 - Collections:
-  - Office Chairs: https://thesittingcompany.com/category/office-chairs
-  - Visitor & Conference: https://thesittingcompany.com/category/visitor-conference
-  - Folding Chairs: https://thesittingcompany.com/category/folding-chairs
-  - Boss Chairs: https://thesittingcompany.com/category/boss-chairs
-  - Ergonomic Chairs: https://thesittingcompany.com/category/ergonomic-chairs
-  - Bar Stools: https://thesittingcompany.com/category/bar-stools
-  - Gaming Chairs: https://thesittingcompany.com/category/gaming-chairs
+  - Office Chairs: https://www.thesittingcompany.in/category/office-chairs
+  - Visitor & Conference: https://www.thesittingcompany.in/category/visitor-conference
+  - Folding Chairs: https://www.thesittingcompany.in/category/folding-chairs
+  - Boss Chairs: https://www.thesittingcompany.in/category/boss-chairs
+  - Ergonomic Chairs: https://www.thesittingcompany.in/category/ergonomic-chairs
+  - Bar Stools: https://www.thesittingcompany.in/category/bar-stools
+  - Gaming Chairs: https://www.thesittingcompany.in/category/gaming-chairs
 
 ## Crawling Guidelines
 - Index all public product categories and loved chairs pages.

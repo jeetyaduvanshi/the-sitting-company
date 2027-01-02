@@ -11,13 +11,13 @@ export const metadata: Metadata = {
   description:
     "Order office chairs, folding chairs, boss chairs & bar stools in bulk (min. 6+ chairs) at wholesale rates. Direct WhatsApp & call support with PAN India delivery and GST billing.",
   alternates: {
-    canonical: "https://thesittingcompany.com/bulk-orders",
+    canonical: "https://www.thesittingcompany.in/bulk-orders",
   },
   openGraph: {
     title: "Bulk & Wholesale Chair Orders | The Sitting Company",
     description:
       "Wholesale pricing starting from just 6+ chairs. Call or WhatsApp directly for instant bulk order pricing across India.",
-    url: "https://thesittingcompany.com/bulk-orders",
+    url: "https://www.thesittingcompany.in/bulk-orders",
     type: "website",
   },
 };

@@ -12,13 +12,13 @@ export const metadata: Metadata = {
   description:
     "Learn about The Sitting Company — New Delhi's trusted chair manufacturer with 7+ years of craftsmanship, 30,000+ happy customers, and 150+ ergonomic, office, folding & boss chair models.",
   alternates: {
-    canonical: "https://thesittingcompany.com/about",
+    canonical: "https://www.thesittingcompany.in/about",
   },
   openGraph: {
     title: "About The Sitting Company",
     description:
       "Crafting comfort since day one. 30,000+ happy customers and PAN India delivery from New Delhi.",
-    url: "https://thesittingcompany.com/about",
+    url: "https://www.thesittingcompany.in/about",
     type: "website",
   },
 };

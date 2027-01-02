@@ -1,4 +1,4 @@
-import clientPromise from "@/lib/mongodb";
+import { getMongoClientPromise } from "@/lib/mongodb";
 
 export interface LiveCategoryInfo {
   count: number;
@@ -16,6 +16,16 @@ export interface SerializedProduct {
   image: string;
   tag?: string;
   isShowpiece?: boolean;
+}
+
+// Keep last-known-good catalog data in memory per serverless instance so a
+// transient MongoDB Atlas blip never flashes "Coming Soon" to visitors.
+const globalCache = global as typeof globalThis & {
+  _tscLastCategoryData?: Record<string, LiveCategoryInfo>;
+};
+
+export function invalidateCatalogMemoryCache(): void {
+  globalCache._tscLastCategoryData = undefined;
 }
 
 function escapeRegExp(str: string): string {
@@ -54,42 +64,59 @@ function serializeProduct(doc: Record<string, unknown>): SerializedProduct {
   };
 }
 
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    console.warn("MongoDB query failed once, retrying...", err);
+    return await fn();
+  }
+}
+
 /**
  * Fetches live product counts and showpiece image for every category
- * in a SINGLE MongoDB aggregation round trip.
+ * in a SINGLE MongoDB aggregation round trip (with retry + fallback cache).
  */
 export async function getLiveCategoryData(): Promise<Record<string, LiveCategoryInfo>> {
   try {
-    const client = await clientPromise;
-    const db = client.db("sitting_company");
-    const col = db.collection("products");
+    const categoryData = await withRetry(async () => {
+      const client = await getMongoClientPromise();
+      const db = client.db("sitting_company");
+      const col = db.collection("products");
 
-    const results = await col
-      .aggregate([
-        { $sort: { isShowpiece: -1, createdAt: -1 } },
-        {
-          $group: {
-            _id: "$category",
-            count: { $sum: 1 },
-            showpieceImage: { $first: "$image" },
+      const results = await col
+        .aggregate([
+          { $sort: { isShowpiece: -1, createdAt: -1 } },
+          {
+            $group: {
+              _id: "$category",
+              count: { $sum: 1 },
+              showpieceImage: { $first: "$image" },
+            },
           },
-        },
-      ])
-      .toArray();
+        ])
+        .toArray();
 
-    const categoryData: Record<string, LiveCategoryInfo> = {};
-    for (const r of results) {
-      if (!r._id) continue;
-      categoryData[String(r._id)] = {
-        count: Number(r.count) || 0,
-        showpieceImage: r.showpieceImage ? optimizeImageUrl(String(r.showpieceImage)) : null,
-      };
+      const map: Record<string, LiveCategoryInfo> = {};
+      for (const r of results) {
+        if (!r._id) continue;
+        map[String(r._id)] = {
+          count: Number(r.count) || 0,
+          showpieceImage: r.showpieceImage
+            ? optimizeImageUrl(String(r.showpieceImage))
+            : null,
+        };
+      }
+      return map;
+    });
+
+    if (Object.keys(categoryData).length > 0) {
+      globalCache._tscLastCategoryData = categoryData;
     }
-
     return categoryData;
   } catch (err) {
     console.error("getLiveCategoryData error:", err);
-    return {};
+    return globalCache._tscLastCategoryData ?? {};
   }
 }
 
@@ -100,30 +127,32 @@ export async function getProductsByCategory(
   categoryName: string
 ): Promise<SerializedProduct[]> {
   try {
-    const client = await clientPromise;
-    const db = client.db("sitting_company");
-    const col = db.collection("products");
+    return await withRetry(async () => {
+      const client = await getMongoClientPromise();
+      const db = client.db("sitting_company");
+      const col = db.collection("products");
 
-    const docs = await col
-      .find({
-        category: { $regex: new RegExp(`^${escapeRegExp(categoryName)}$`, "i") },
-      })
-      .sort({ isShowpiece: -1, createdAt: -1 })
-      .project({
-        id: 1,
-        name: 1,
-        category: 1,
-        description: 1,
-        price: 1,
-        bulkPrice: 1,
-        minBulkQty: 1,
-        image: 1,
-        tag: 1,
-        isShowpiece: 1,
-      })
-      .toArray();
+      const docs = await col
+        .find({
+          category: { $regex: new RegExp(`^${escapeRegExp(categoryName)}$`, "i") },
+        })
+        .sort({ isShowpiece: -1, createdAt: -1 })
+        .project({
+          id: 1,
+          name: 1,
+          category: 1,
+          description: 1,
+          price: 1,
+          bulkPrice: 1,
+          minBulkQty: 1,
+          image: 1,
+          tag: 1,
+          isShowpiece: 1,
+        })
+        .toArray();
 
-    return docs.map((d) => serializeProduct(d as unknown as Record<string, unknown>));
+      return docs.map((d) => serializeProduct(d as unknown as Record<string, unknown>));
+    });
   } catch (err) {
     console.error("getProductsByCategory error:", err);
     return [];
@@ -135,28 +164,30 @@ export async function getProductsByCategory(
  */
 export async function getAllProducts(): Promise<SerializedProduct[]> {
   try {
-    const client = await clientPromise;
-    const db = client.db("sitting_company");
-    const col = db.collection("products");
+    return await withRetry(async () => {
+      const client = await getMongoClientPromise();
+      const db = client.db("sitting_company");
+      const col = db.collection("products");
 
-    const docs = await col
-      .find({})
-      .sort({ isShowpiece: -1, createdAt: -1 })
-      .project({
-        id: 1,
-        name: 1,
-        category: 1,
-        description: 1,
-        price: 1,
-        bulkPrice: 1,
-        minBulkQty: 1,
-        image: 1,
-        tag: 1,
-        isShowpiece: 1,
-      })
-      .toArray();
+      const docs = await col
+        .find({})
+        .sort({ isShowpiece: -1, createdAt: -1 })
+        .project({
+          id: 1,
+          name: 1,
+          category: 1,
+          description: 1,
+          price: 1,
+          bulkPrice: 1,
+          minBulkQty: 1,
+          image: 1,
+          tag: 1,
+          isShowpiece: 1,
+        })
+        .toArray();
 
-    return docs.map((d) => serializeProduct(d as unknown as Record<string, unknown>));
+      return docs.map((d) => serializeProduct(d as unknown as Record<string, unknown>));
+    });
   } catch (err) {
     console.error("getAllProducts error:", err);
     return [];

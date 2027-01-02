@@ -29,9 +29,9 @@ export const metadata: Metadata = {
   title: "The Sitting Company | Premium Office, Ergonomic & Folding Chairs India",
   description:
     "Shop ergonomic office chairs, boss chairs, folding chairs, visitor chairs & bar stools from The Sitting Company. Direct retail & wholesale bulk rates (6+ chairs) with PAN India delivery.",
-  metadataBase: new URL("https://thesittingcompany.com"),
+  metadataBase: new URL("https://www.thesittingcompany.in"),
   alternates: {
-    canonical: "https://thesittingcompany.com",
+    canonical: "https://www.thesittingcompany.in",
   },
   icons: {
     icon: [
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     title: "The Sitting Company | Premium Office, Ergonomic & Folding Chairs India",
     description:
       "Shop ergonomic office chairs, boss chairs, folding chairs, visitor chairs & bar stools. Direct retail & wholesale bulk rates (6+ chairs) across India.",
-    url: "https://thesittingcompany.com",
+    url: "https://www.thesittingcompany.in",
     siteName: "The Sitting Company",
     images: [
       {
@@ -84,9 +84,9 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "FurnitureStore",
   name: "The Sitting Company",
-  url: "https://thesittingcompany.com",
-  logo: "https://thesittingcompany.com/images/about_showroom.jpg",
-  image: "https://thesittingcompany.com/images/about_showroom.jpg",
+  url: "https://www.thesittingcompany.in",
+  logo: "https://www.thesittingcompany.in/images/about_showroom.jpg",
+  image: "https://www.thesittingcompany.in/images/about_showroom.jpg",
   description:
     "Premium ergonomic office chairs, folding chairs, boss chairs, visitor chairs, bar stools & gaming chairs in India. Direct retail & wholesale bulk rates (6+ chairs).",
   telephone: ["+919718375640", "+919868705995"],

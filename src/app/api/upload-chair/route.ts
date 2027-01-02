@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { v2 as cloudinary } from "cloudinary";
 import clientPromise from "@/lib/mongodb";
+import { invalidateCatalogMemoryCache } from "@/lib/catalog";
 
 function revalidateCatalog() {
+  invalidateCatalogMemoryCache();
   revalidatePath("/");
+  revalidatePath("/collections");
   revalidatePath("/most-loved-chairs");
   revalidatePath("/category/[slug]", "page");
 }

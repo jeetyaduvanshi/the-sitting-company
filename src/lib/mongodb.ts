@@ -1,32 +1,32 @@
-import { MongoClient } from "mongodb";
-
+import { MongoClient, MongoClientOptions } from "mongodb";
 
 if (!process.env.MONGODB_URI) {
-  throw new Error("Invalid/Missing environment variable: \"MONGODB_URI\"");
+  throw new Error('Invalid/Missing environment variable: "MONGODB_URI"');
 }
 
 const uri = process.env.MONGODB_URI;
-const options = {};
+const options: MongoClientOptions = {
+  serverSelectionTimeoutMS: 5000,
+  connectTimeoutMS: 5000,
+  maxPoolSize: 10,
+};
 
-let client: MongoClient;
-let clientPromise: Promise<MongoClient>;
+const globalWithMongo = global as typeof globalThis & {
+  _mongoClientPromise?: Promise<MongoClient>;
+};
 
-if (process.env.NODE_ENV === "development") {
-  // In development mode, use a global variable so that the value
-  // is preserved across module reloads caused by HMR.
-  const globalWithMongo = global as typeof globalThis & {
-    _mongoClientPromise?: Promise<MongoClient>;
-  };
-
+export function getMongoClientPromise(): Promise<MongoClient> {
   if (!globalWithMongo._mongoClientPromise) {
-    client = new MongoClient(uri, options);
-    globalWithMongo._mongoClientPromise = client.connect();
+    const client = new MongoClient(uri, options);
+    const promise = client.connect().catch((err) => {
+      // Clear cached promise on failure so subsequent requests retry cleanly
+      globalWithMongo._mongoClientPromise = undefined;
+      throw err;
+    });
+    globalWithMongo._mongoClientPromise = promise;
   }
-  clientPromise = globalWithMongo._mongoClientPromise;
-} else {
-  // In production mode, it's best to not use a global variable.
-  client = new MongoClient(uri, options);
-  clientPromise = client.connect();
+  return globalWithMongo._mongoClientPromise;
 }
 
+const clientPromise = getMongoClientPromise();
 export default clientPromise;

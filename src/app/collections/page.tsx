@@ -6,20 +6,21 @@ import Footer from "@/components/Footer";
 import FloatingElements from "@/components/FloatingElements";
 import { getLiveCategoryData } from "@/lib/catalog";
 
-export const dynamic = "force-dynamic";
+// Fast Edge-cached ISR (auto-refreshes instantly on upload/edit/delete via revalidatePath)
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "All Chair Collections | Office, Ergonomic, Folding & Boss Chairs | The Sitting Company",
   description:
     "Browse all 7 chair collections from The Sitting Company — Folding Chairs, Office Chairs, Boss Chairs, Ergonomic Chairs, Visitor Chairs, Bar Stools & Gaming Chairs with retail and wholesale rates.",
   alternates: {
-    canonical: "https://thesittingcompany.com/collections",
+    canonical: "https://www.thesittingcompany.in/collections",
   },
   openGraph: {
     title: "Chair Collections | The Sitting Company",
     description:
       "Explore all 7 signature chair collections — retail & wholesale rates across India.",
-    url: "https://thesittingcompany.com/collections",
+    url: "https://www.thesittingcompany.in/collections",
     type: "website",
   },
 };

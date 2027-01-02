@@ -5,7 +5,8 @@ import Footer from "@/components/Footer";
 import FloatingElements from "@/components/FloatingElements";
 import { getAllProducts } from "@/lib/catalog";
 
-export const dynamic = "force-dynamic";
+// Fast Edge-cached ISR (auto-refreshes instantly on upload/edit/delete via revalidatePath)
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Our Most Loved Chairs | The Sitting Company",

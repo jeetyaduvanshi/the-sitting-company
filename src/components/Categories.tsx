@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -85,7 +86,19 @@ const bottomCategories: CategoryCard[] = [
 
 const allCategoriesList = [...topCategories, ...bottomCategories];
 
-function ComingSoonPlaceholder({ name }: { name: string }) {
+function ComingSoonPlaceholder({ name, loading = false }: { name: string; loading?: boolean }) {
+  if (loading) {
+    return (
+      <div
+        className="animate-pulse"
+        style={{
+          width: "100%",
+          height: "100%",
+          background: "linear-gradient(145deg, #F0EAE0 0%, #E6DEC8 100%)",
+        }}
+      />
+    );
+  }
   return (
     <div
       style={{
@@ -131,13 +144,49 @@ export default function Categories({
 }: {
   initialData: Record<string, LiveCategoryInfo>;
 }) {
+  const [liveData, setLiveData] = useState<Record<string, LiveCategoryInfo>>(initialData);
+  const [retrying, setRetrying] = useState(
+    Object.keys(initialData).length === 0
+  );
+
+  // Sync if server passes updated props on navigation
+  useEffect(() => {
+    if (Object.keys(initialData).length > 0) {
+      setLiveData(initialData);
+      setRetrying(false);
+    }
+  }, [initialData]);
+
+  // Safety recovery: if SSR hit a momentary DB cold-start and returned empty,
+  // automatically fetch /api/categories once instead of showing "Coming Soon".
+  useEffect(() => {
+    if (Object.keys(initialData).length > 0) return;
+    let active = true;
+    fetch("/api/categories", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data === "object" && Object.keys(data).length > 0) {
+          setLiveData(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setRetrying(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialData]);
+
   const getCardDetails = (cat: CategoryCard) => {
-    const live = initialData[cat.dbName] || initialData[cat.name];
+    const live = liveData[cat.dbName] || liveData[cat.name];
     const countNum = typeof live?.count === "number" ? live.count : 0;
     const image = countNum > 0 && live?.showpieceImage ? live.showpieceImage : null;
     const count =
       countNum > 0
         ? `${countNum} ${countNum === 1 ? "Product" : "Products"}`
+        : retrying
+        ? "Loading..."
         : "Coming Soon";
     return { image, count, countNum };
   };
@@ -258,7 +307,7 @@ export default function Categories({
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <ComingSoonPlaceholder name={cat.name} />
+                      <ComingSoonPlaceholder name={cat.name} loading={retrying} />
                     )}
                     {cat.tag && (
                       <span
@@ -324,7 +373,7 @@ export default function Categories({
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <ComingSoonPlaceholder name={cat.name} />
+                      <ComingSoonPlaceholder name={cat.name} loading={retrying} />
                     )}
                   </div>
                   <div className="tsc-img-card__meta">

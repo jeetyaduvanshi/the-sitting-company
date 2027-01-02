@@ -11,8 +11,8 @@ import Footer from "@/components/Footer";
 import FloatingElements from "@/components/FloatingElements";
 import { getLiveCategoryData } from "@/lib/catalog";
 
-// Always render fresh live catalog data from MongoDB on every request
-export const dynamic = "force-dynamic";
+// Fast Edge-cached ISR (auto-refreshes instantly on upload/edit/delete via revalidatePath)
+export const revalidate = 60;
 
 export default async function Home() {
   const initialCategoryData = await getLiveCategoryData();
