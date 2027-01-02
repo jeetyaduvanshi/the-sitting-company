@@ -47,11 +47,11 @@ export default function Hero() {
             </p>
 
             <div className="tsc-hero__btns">
-              <Link href="/#collections" className="tsc-btn tsc-btn--primary">
+              <Link href="/collections" className="tsc-btn tsc-btn--primary">
                 <span>Browse Collections</span>
                 <ArrowUpRight size={16} />
               </Link>
-              <Link href="/#bulk-orders" className="tsc-btn tsc-btn--outline">
+              <Link href="/bulk-orders" className="tsc-btn tsc-btn--outline">
                 Bulk Order Enquiry
               </Link>
             </div>

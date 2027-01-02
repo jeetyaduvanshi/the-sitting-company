@@ -41,9 +41,9 @@ export default function Footer() {
           <div>
             <p className="tsc-footer__col-title">Company</p>
             <nav className="tsc-footer__links">
-              <Link href="/#about">About Us</Link>
-              <Link href="/#bulk-orders">Bulk / Wholesale Orders</Link>
-              <Link href="/#testimonials">Reviews</Link>
+              <Link href="/collections">All Collections</Link>
+              <Link href="/bulk-orders">Bulk / Wholesale Orders</Link>
+              <Link href="/about">About Us</Link>
               <Link href="/most-loved-chairs">Most Loved Chairs</Link>
             </nav>
           </div>

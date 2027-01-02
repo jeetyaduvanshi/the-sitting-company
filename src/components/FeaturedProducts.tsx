@@ -220,7 +220,7 @@ export default function FeaturedProducts({
                       </a>
 
                       <Link
-                        href="/#bulk-orders"
+                        href="/bulk-orders"
                         className="flex items-center justify-center py-2.5 border border-brand-gold/40 bg-brand-gold/10 hover:bg-brand-gold hover:text-brand-black text-brand-gold text-[10px] font-dmsans uppercase tracking-wider font-bold rounded-sm transition-colors"
                       >
                         Bulk Enquiry

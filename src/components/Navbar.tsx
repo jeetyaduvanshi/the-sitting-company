@@ -8,9 +8,9 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/#collections", label: "Collections" },
-  { href: "/#bulk-orders", label: "Bulk Orders" },
-  { href: "/#about", label: "About" },
+  { href: "/collections", label: "Collections" },
+  { href: "/bulk-orders", label: "Bulk Orders" },
+  { href: "/about", label: "About" },
 ];
 
 export default function Navbar() {
@@ -34,20 +34,26 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <nav className="tsc-header__nav">
-          {navLinks.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={`tsc-nav-link ${pathname === l.href ? "active" : ""}`}
-            >
-              {l.label}
-            </Link>
-          ))}
+          {navLinks.map((l) => {
+            const isActive =
+              l.href === "/collections"
+                ? pathname === "/collections" || pathname.startsWith("/category/")
+                : pathname === l.href;
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`tsc-nav-link ${isActive ? "active" : ""}`}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* CTA */}
         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-          <Link href="/#bulk-orders" className="tsc-header__cta">
+          <Link href="/bulk-orders" className="tsc-header__cta">
             <span>Contact Now</span>
             <ArrowUpRight size={14} className="tsc-header__cta-arrow" />
           </Link>
@@ -78,7 +84,7 @@ export default function Navbar() {
                 {l.label}
               </Link>
             ))}
-            <Link href="/#bulk-orders" className="tsc-mobile-cta" onClick={() => setOpen(false)}>
+            <Link href="/bulk-orders" className="tsc-mobile-cta" onClick={() => setOpen(false)}>
               Contact Now ↗
             </Link>
           </motion.nav>

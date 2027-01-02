@@ -159,7 +159,7 @@ function ProductCard({
 
         {/* Highlighted Wholesale / Bulk Rate Box */}
         <Link
-          href="/#bulk-orders"
+          href="/bulk-orders"
           style={{
             display: "flex",
             alignItems: "center",
@@ -230,7 +230,7 @@ function ProductCard({
             Order on WhatsApp
           </a>
           <Link
-            href="/#bulk-orders"
+            href="/bulk-orders"
             style={{
               flex: 0.9,
               display: "flex",
@@ -299,7 +299,7 @@ function EmptyState({ categoryName }: { categoryName: string }) {
       <p style={{ fontSize: "0.95rem", color: "#666", maxWidth: "36ch", lineHeight: 1.6, marginBottom: "1.75rem" }}>
         Our team is curating the finest <strong style={{ color: "var(--amber)" }}>{categoryName}</strong> for you. Check back soon.
       </p>
-      <Link href="/#collections" className="tsc-btn tsc-btn--outline" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+      <Link href="/collections" className="tsc-btn tsc-btn--outline" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
         <ArrowLeft size={15} />
         Browse Collections
       </Link>
@@ -373,7 +373,7 @@ export default function CategoryPageClient({
                 Home
               </Link>
               <span>›</span>
-              <Link href="/#collections" style={{ color: "var(--muted)", textDecoration: "none" }}>
+              <Link href="/collections" style={{ color: "var(--muted)", textDecoration: "none" }}>
                 Collections
               </Link>
               <span>›</span>
@@ -381,7 +381,7 @@ export default function CategoryPageClient({
             </nav>
 
             <Link
-              href="/#collections"
+              href="/collections"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -511,7 +511,7 @@ export default function CategoryPageClient({
           {products.length > 0 && (
             <div style={{ textAlign: "center", marginTop: "3rem" }}>
               <Link
-                href="/#collections"
+                href="/collections"
                 className="tsc-btn tsc-btn--outline"
                 style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
               >
