@@ -99,8 +99,8 @@ export async function POST(request: NextRequest) {
     const category    = (formData.get("category") as string)?.trim();
     const description = (formData.get("description") as string)?.trim() || "";
     const price       = (formData.get("price") as string)?.trim() || "";
-    const amazonLink  = (formData.get("amazonLink") as string)?.trim() || "#";
-    const flipkartLink= (formData.get("flipkartLink") as string)?.trim() || "#";
+    const bulkPrice   = (formData.get("bulkPrice") as string)?.trim() || "";
+    const minBulkQty  = (formData.get("minBulkQty") as string)?.trim() || "";
     const tag         = (formData.get("tag") as string)?.trim() || "";
     const imageFile   = formData.get("image") as File | null;
     const imageUrlIn  = (formData.get("imageUrl") as string)?.trim() || "";
@@ -194,9 +194,9 @@ export async function POST(request: NextRequest) {
       category,
       description,
       price,
+      bulkPrice,
+      minBulkQty,
       image: imageUrl,
-      amazonLink,
-      flipkartLink,
       ...(tag ? { tag } : {}),
       ...(cloudinaryPublicId ? { cloudinaryPublicId } : {}),
       createdAt: new Date(),
@@ -228,7 +228,7 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, name, category, description, price, amazonLink, flipkartLink, tag, isShowpiece } = body;
+    const { id, name, category, description, price, bulkPrice, minBulkQty, tag, isShowpiece } = body;
 
     if (!id) {
       return NextResponse.json({ error: "Product ID is required." }, { status: 400 });
@@ -259,8 +259,8 @@ export async function PATCH(request: NextRequest) {
     if (category    !== undefined) update.category    = category.trim();
     if (description !== undefined) update.description = description.trim();
     if (price       !== undefined) update.price       = price.trim();
-    if (amazonLink  !== undefined) update.amazonLink  = amazonLink.trim() || "#";
-    if (flipkartLink!== undefined) update.flipkartLink= flipkartLink.trim() || "#";
+    if (bulkPrice   !== undefined) update.bulkPrice   = String(bulkPrice).trim();
+    if (minBulkQty  !== undefined) update.minBulkQty  = String(minBulkQty).trim();
     if (tag         !== undefined) update.tag         = tag;
     if (isShowpiece !== undefined) update.isShowpiece = isShowpiece;
 

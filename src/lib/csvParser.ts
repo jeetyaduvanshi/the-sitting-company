@@ -5,6 +5,8 @@ export interface ParsedChairRow {
   category: string;
   description: string;
   price: string;
+  bulkPrice: string;
+  minBulkQty: string;
   amazonLink: string;
   flipkartLink: string;
   imageUrl: string;
@@ -312,6 +314,8 @@ export function parseChairsCsv(content: string): ParsedChairRow[] {
       category: normalizeCategory(rawCat, name, description),
       description,
       price,
+      bulkPrice: formatPrice(getField(record, ["bulk_price", "wholesale_price", "wholesale_rate"])),
+      minBulkQty: getField(record, ["min_bulk_qty", "min_qty", "moq"]) || "6",
       amazonLink,
       flipkartLink: flipkartLink && /^https?:\/\//i.test(flipkartLink) ? flipkartLink : "",
       imageUrl,

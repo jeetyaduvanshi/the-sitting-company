@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import type { SerializedProduct } from "@/lib/catalog";
-import { trackAmazonClick, trackFlipkartClick } from "@/lib/metaPixel";
+import { trackWhatsAppClick } from "@/lib/metaPixel";
+
+function formatINR(value?: string): string {
+  if (!value) return "";
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "0" || trimmed === "₹0") return "";
+  return trimmed.startsWith("₹") ? trimmed : `₹${trimmed}`;
+}
 
 type Product = SerializedProduct;
 
@@ -164,54 +171,60 @@ export default function FeaturedProducts({
                       </p>
                     </div>
 
-                    {/* Side-by-Side CTA Buttons */}
-                    <div className="grid grid-cols-2 gap-3 mt-6">
-                      <Link
-                        href={product.amazonLink || "#"}
-                        onClick={() => trackAmazonClick(String(product.id), product.name)}
-                        className="group/btn flex items-center justify-center gap-2 py-2.5 glass border-0 hover:border hover:border-amber-500/40 hover:shadow-[0_0_16px_rgba(255,153,0,0.2)] transition-all duration-300 rounded-sm"
-                      >
-                        <span className="text-[9px] font-dmsans uppercase tracking-wider text-brand-grey group-hover/btn:text-amber-400 transition-colors duration-300 font-bold">
-                          BUY ON
-                        </span>
-                        <div className="relative w-4 h-4">
-                          <Image
-                            src="/images/amazon_logo_white.png"
-                            alt="Amazon Logo"
-                            fill
-                            className="object-contain"
-                          />
+                    {/* Price & Wholesale Rate */}
+                    <div className="mt-4 space-y-1.5">
+                      {formatINR(product.price) && (
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-jakarta text-lg font-extrabold text-brand-cream">
+                            {formatINR(product.price)}
+                          </span>
+                          <span className="font-dmsans text-[10px] text-brand-grey">/ chair</span>
                         </div>
-                      </Link>
-
-                      <Link
-                        href={product.flipkartLink || "#"}
-                        onClick={() => trackFlipkartClick(String(product.id), product.name)}
-                        className="group/btn flex items-center justify-center gap-2 py-2.5 glass border-0 hover:border hover:border-sky-500/40 hover:shadow-[0_0_16px_rgba(14,165,233,0.2)] transition-all duration-300 rounded-sm"
-                      >
-                        <span className="text-[9px] font-dmsans uppercase tracking-wider text-brand-grey group-hover/btn:text-sky-400 transition-colors duration-300 font-bold">
-                          BUY ON
-                        </span>
-                        <div className="relative w-4 h-4">
-                          <Image
-                            src="/images/flipkart_logo.png"
-                            alt="Flipkart Logo"
-                            fill
-                            className="object-contain"
-                          />
-                        </div>
-                      </Link>
+                      )}
+                      <div className="flex items-center justify-between gap-2 border border-brand-gold/30 bg-brand-gold/10 px-3 py-1.5 rounded-sm">
+                        {formatINR(product.bulkPrice) ? (
+                          <>
+                            <span className="font-dmsans text-[11px] font-bold text-brand-gold">
+                              Wholesale: {formatINR(product.bulkPrice)}/chair
+                            </span>
+                            <span className="font-dmsans text-[10px] font-bold bg-brand-gold text-brand-black px-1.5 py-0.5 rounded">
+                              Min. {product.minBulkQty?.trim() || "6"} pcs
+                            </span>
+                          </>
+                        ) : (
+                          <span className="font-dmsans text-[10px] uppercase tracking-wider text-brand-gold/90">
+                            Wholesale rate available on {product.minBulkQty?.trim() || "6"}+ chairs
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Bulk Order Strip */}
-                    <div className="mt-4 flex items-center gap-2.5 border border-brand-gold/20 bg-brand-gold/5 px-4 py-2.5 rounded-sm">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-brand-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
-                      </svg>
-                      <p className="font-dmsans text-[9px] uppercase tracking-widest text-brand-gold/80 leading-relaxed">
-                        Bulk order of <span className="font-bold text-brand-gold">{product.name.replace('The ', '')}</span> — get exclusive discounts.
-                        <a href="/#bulk-orders" className="ml-1 underline underline-offset-2 hover:text-brand-gold transition-colors duration-200">Know more →</a>
-                      </p>
+                    {/* Side-by-Side CTA Buttons */}
+                    <div className="grid grid-cols-2 gap-3 mt-4">
+                      <a
+                        href={`https://wa.me/919718375640?text=${encodeURIComponent(
+                          `Hello, I am interested in ${product.name} (${product.category}).${
+                            formatINR(product.price) ? ` Price: ${formatINR(product.price)}.` : ""
+                          }${
+                            formatINR(product.bulkPrice)
+                              ? ` Wholesale: ${formatINR(product.bulkPrice)}/chair (Min. ${product.minBulkQty?.trim() || "6"} pcs).`
+                              : ""
+                          }`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={trackWhatsAppClick}
+                        className="flex items-center justify-center py-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white text-[10px] font-dmsans uppercase tracking-wider font-bold rounded-sm transition-colors"
+                      >
+                        WhatsApp Order
+                      </a>
+
+                      <Link
+                        href="/#bulk-orders"
+                        className="flex items-center justify-center py-2.5 border border-brand-gold/40 bg-brand-gold/10 hover:bg-brand-gold hover:text-brand-black text-brand-gold text-[10px] font-dmsans uppercase tracking-wider font-bold rounded-sm transition-colors"
+                      >
+                        Bulk Enquiry
+                      </Link>
                     </div>
                   </div>
                 </motion.div>

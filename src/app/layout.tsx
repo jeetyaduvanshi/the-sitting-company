@@ -28,7 +28,7 @@ const cormorant = Cormorant_Garamond({
 export const metadata: Metadata = {
   title: "The Sitting Company | Premium Office, Ergonomic & Folding Chairs India",
   description:
-    "Shop ergonomic office chairs, boss chairs, folding chairs, visitor chairs & bar stools from The Sitting Company. Trusted by 30,000+ customers on Amazon & Flipkart. Bulk orders from 6+ chairs across India.",
+    "Shop ergonomic office chairs, boss chairs, folding chairs, visitor chairs & bar stools from The Sitting Company. Direct retail & wholesale bulk rates (6+ chairs) with PAN India delivery.",
   metadataBase: new URL("https://thesittingcompany.com"),
   alternates: {
     canonical: "https://thesittingcompany.com",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "The Sitting Company | Premium Office, Ergonomic & Folding Chairs India",
     description:
-      "Shop ergonomic office chairs, boss chairs, folding chairs, visitor chairs & bar stools. Trusted by 30,000+ customers on Amazon & Flipkart. Bulk orders from 6+ chairs across India.",
+      "Shop ergonomic office chairs, boss chairs, folding chairs, visitor chairs & bar stools. Direct retail & wholesale bulk rates (6+ chairs) across India.",
     url: "https://thesittingcompany.com",
     siteName: "The Sitting Company",
     images: [
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "The Sitting Company | Premium Office, Ergonomic & Folding Chairs India",
     description:
-      "Ergonomic office chairs, folding chairs, boss chairs & bar stools. Buy on Amazon & Flipkart or order 6+ chairs in bulk across India.",
+      "Ergonomic office chairs, folding chairs, boss chairs & bar stools. Direct retail & wholesale rates for bulk orders (6+ chairs) across India.",
     images: ["/images/about_showroom.jpg"],
   },
   robots: { index: true, follow: true },
@@ -88,7 +88,7 @@ const jsonLd = {
   logo: "https://thesittingcompany.com/images/about_showroom.jpg",
   image: "https://thesittingcompany.com/images/about_showroom.jpg",
   description:
-    "Premium ergonomic office chairs, folding chairs, boss chairs, visitor chairs, bar stools & gaming chairs in India. Buy online on Amazon & Flipkart or enquire for bulk orders (6+ chairs).",
+    "Premium ergonomic office chairs, folding chairs, boss chairs, visitor chairs, bar stools & gaming chairs in India. Direct retail & wholesale bulk rates (6+ chairs).",
   telephone: ["+919718375640", "+919868705995"],
   areaServed: "IN",
   priceRange: "₹₹",

@@ -11,9 +11,9 @@ export interface SerializedProduct {
   category: string;
   description: string;
   price?: string;
+  bulkPrice?: string;
+  minBulkQty?: string;
   image: string;
-  amazonLink?: string;
-  flipkartLink?: string;
   tag?: string;
   isShowpiece?: boolean;
 }
@@ -46,9 +46,9 @@ function serializeProduct(doc: Record<string, unknown>): SerializedProduct {
     category: String(doc.category ?? ""),
     description: String(doc.description ?? ""),
     price: doc.price ? String(doc.price) : undefined,
+    bulkPrice: doc.bulkPrice ? String(doc.bulkPrice) : undefined,
+    minBulkQty: doc.minBulkQty ? String(doc.minBulkQty) : undefined,
     image: optimizeImageUrl(doc.image as string),
-    amazonLink: String(doc.amazonLink ?? doc.amazonUrl ?? "#"),
-    flipkartLink: String(doc.flipkartLink ?? doc.flipkartUrl ?? "#"),
     tag: doc.tag ? String(doc.tag) : undefined,
     isShowpiece: Boolean(doc.isShowpiece),
   };
@@ -115,11 +115,9 @@ export async function getProductsByCategory(
         category: 1,
         description: 1,
         price: 1,
+        bulkPrice: 1,
+        minBulkQty: 1,
         image: 1,
-        amazonLink: 1,
-        amazonUrl: 1,
-        flipkartLink: 1,
-        flipkartUrl: 1,
         tag: 1,
         isShowpiece: 1,
       })
@@ -150,11 +148,9 @@ export async function getAllProducts(): Promise<SerializedProduct[]> {
         category: 1,
         description: 1,
         price: 1,
+        bulkPrice: 1,
+        minBulkQty: 1,
         image: 1,
-        amazonLink: 1,
-        amazonUrl: 1,
-        flipkartLink: 1,
-        flipkartUrl: 1,
         tag: 1,
         isShowpiece: 1,
       })

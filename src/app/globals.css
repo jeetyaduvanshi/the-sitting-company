@@ -1011,16 +1011,24 @@ html { scroll-behavior: smooth; }
   bottom: 2rem;
   right: 2rem;
   z-index: 999;
-  width: 52px;
-  height: 52px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: #25D366;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+  box-shadow: 0 6px 24px rgba(37,211,102,0.45);
   transition: transform 0.3s var(--ease-luxury), box-shadow 0.3s ease;
   text-decoration: none;
+}
+@media (max-width: 480px) {
+  .tsc-whatsapp {
+    bottom: 1.25rem;
+    right: 1.25rem;
+    width: 58px;
+    height: 58px;
+  }
 }
 .tsc-whatsapp:hover {
   transform: scale(1.1) translateY(-2px);

@@ -36,9 +36,9 @@ interface Product {
   category: string;
   description: string;
   price: string;
+  bulkPrice?: string;
+  minBulkQty?: string;
   image: string;
-  amazonLink: string;
-  flipkartLink: string;
   tag?: string;
   createdAt?: string;
   isShowpiece?: boolean;
@@ -78,8 +78,8 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
   const [category,     setCategory]     = useState(product.category);
   const [description,  setDescription]  = useState(product.description || "");
   const [price,        setPrice]        = useState(product.price || "");
-  const [amazonLink,   setAmazonLink]   = useState(product.amazonLink === "#" ? "" : (product.amazonLink || ""));
-  const [flipkartLink, setFlipkartLink] = useState(product.flipkartLink === "#" ? "" : (product.flipkartLink || ""));
+  const [bulkPrice,    setBulkPrice]    = useState(product.bulkPrice || "");
+  const [minBulkQty,   setMinBulkQty]   = useState(product.minBulkQty || "");
   const [tag,          setTag]          = useState(product.tag || "");
   const [saving,       setSaving]       = useState(false);
   const [errorMsg,     setErrorMsg]     = useState("");
@@ -100,15 +100,15 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
           category,
           description: description.trim(),
           price: price.trim(),
-          amazonLink: amazonLink.trim() || "#",
-          flipkartLink: flipkartLink.trim() || "#",
+          bulkPrice: bulkPrice.trim(),
+          minBulkQty: minBulkQty.trim(),
           tag,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Update failed");
       setSaved(true);
-      onSave({ ...product, ...data.product, name: name.trim(), category, description: description.trim(), price: price.trim(), amazonLink: amazonLink.trim() || "#", flipkartLink: flipkartLink.trim() || "#", tag });
+      onSave({ ...product, ...data.product, name: name.trim(), category, description: description.trim(), price: price.trim(), bulkPrice: bulkPrice.trim(), minBulkQty: minBulkQty.trim(), tag });
       setTimeout(() => onClose(), 700);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
@@ -214,46 +214,47 @@ function EditModal({ product, onClose, onSave }: EditModalProps) {
             />
           </div>
 
-          {/* Price */}
+          {/* Retail Price */}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
-              Price
+              Price (Single Chair)
             </label>
             <input
               type="text"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              placeholder="e.g. ₹12,500"
+              placeholder="e.g. ₹8,499"
               className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3.5 py-2.5 rounded-md outline-none transition-all"
             />
           </div>
 
-          {/* Amazon Link */}
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
-              Amazon Link <span className="text-stone-400 font-normal">(optional)</span>
-            </label>
-            <input
-              type="url"
-              value={amazonLink}
-              onChange={(e) => setAmazonLink(e.target.value)}
-              placeholder="https://www.amazon.in/..."
-              className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-xs px-3.5 py-2.5 rounded-md outline-none transition-all"
-            />
-          </div>
-
-          {/* Flipkart Link */}
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
-              Flipkart Link <span className="text-stone-400 font-normal">(optional)</span>
-            </label>
-            <input
-              type="url"
-              value={flipkartLink}
-              onChange={(e) => setFlipkartLink(e.target.value)}
-              placeholder="https://www.flipkart.com/..."
-              className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-xs px-3.5 py-2.5 rounded-md outline-none transition-all"
-            />
+          {/* Wholesale / Bulk Rate + Min Quantity */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
+                Wholesale Price
+              </label>
+              <input
+                type="text"
+                value={bulkPrice}
+                onChange={(e) => setBulkPrice(e.target.value)}
+                placeholder="e.g. ₹6,999"
+                className="w-full bg-[#FAF5E8] border border-[#E2D3AA] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3.5 py-2.5 rounded-md outline-none transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#111111] mb-1">
+                Min. Bulk Qty
+              </label>
+              <input
+                type="number"
+                min="2"
+                value={minBulkQty}
+                onChange={(e) => setMinBulkQty(e.target.value)}
+                placeholder="e.g. 6"
+                className="w-full bg-[#FAF5E8] border border-[#E2D3AA] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3.5 py-2.5 rounded-md outline-none transition-all"
+              />
+            </div>
           </div>
 
           {/* Badge */}
@@ -534,14 +535,10 @@ function ManageTab() {
 
                         <div className="flex items-center gap-2 text-xs text-stone-500 flex-wrap">
                           <span className="font-semibold text-stone-700 text-[11px] sm:text-xs">{product.category}</span>
-                          {product.amazonLink && product.amazonLink !== "#" && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                              Amazon ✓
-                            </span>
-                          )}
-                          {product.flipkartLink && product.flipkartLink !== "#" && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">
-                              Flipkart ✓
+                          {product.bulkPrice && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7C5E14] bg-[#FAF5E8] px-1.5 py-0.5 rounded border border-[#C9A84C]/40">
+                              Wholesale {product.bulkPrice.startsWith("₹") ? product.bulkPrice : `₹${product.bulkPrice}`}
+                              {product.minBulkQty ? ` · Min ${product.minBulkQty}` : ""}
                             </span>
                           )}
                         </div>
@@ -754,8 +751,8 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
   const [category,      setCategory]      = useState("");
   const [description,   setDescription]   = useState("");
   const [price,         setPrice]         = useState("");
-  const [amazonLink,    setAmazonLink]    = useState("");
-  const [flipkartLink,  setFlipkartLink]  = useState("");
+  const [bulkPrice,     setBulkPrice]     = useState("");
+  const [minBulkQty,    setMinBulkQty]    = useState("6");
   const [tag,           setTag]           = useState("");
   const [step,          setStep]          = useState<1 | 2>(1);
 
@@ -839,8 +836,8 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
       fd.append("category",     category);
       fd.append("description",  description.trim());
       fd.append("price",        price.trim());
-      fd.append("amazonLink",   amazonLink.trim()  || "#");
-      fd.append("flipkartLink", flipkartLink.trim() || "#");
+      if (bulkPrice.trim())  fd.append("bulkPrice",  bulkPrice.trim());
+      if (minBulkQty.trim()) fd.append("minBulkQty", minBulkQty.trim());
       if (tag) fd.append("tag", tag);
       fd.append("image", imageFile);
 
@@ -1139,10 +1136,10 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
                 />
               </div>
 
-              {/* Price */}
+              {/* Price (Single Chair) */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                  Price <span className="text-rose-500">*</span>
+                  Price (Single Chair) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1153,32 +1150,38 @@ function UploadForm({ onSuccess }: { onSuccess: (name: string, cat: string) => v
                 />
               </div>
 
-              {/* Amazon Link */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                  Amazon Link <span className="text-stone-400 font-normal">(optional)</span>
-                </label>
-                <input
-                  type="url"
-                  value={amazonLink}
-                  onChange={(e) => setAmazonLink(e.target.value)}
-                  placeholder="https://www.amazon.in/dp/..."
-                  className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white text-[#111111] text-[16px] sm:text-xs px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-md outline-none transition-all"
-                />
-              </div>
-
-              {/* Flipkart Link */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                  Flipkart Link <span className="text-stone-400 font-normal">(optional)</span>
-                </label>
-                <input
-                  type="url"
-                  value={flipkartLink}
-                  onChange={(e) => setFlipkartLink(e.target.value)}
-                  placeholder="https://www.flipkart.com/..."
-                  className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] focus:bg-white text-[#111111] text-[16px] sm:text-xs px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-md outline-none transition-all"
-                />
+              {/* Wholesale / Bulk Rate + Min Quantity */}
+              <div className="p-3.5 sm:p-4 bg-[#FAF5E8] border border-[#E2D3AA] rounded-lg space-y-2.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5E14]">
+                  Wholesale / Bulk Rate <span className="font-normal text-stone-500">(optional)</span>
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-700 mb-1">
+                      Bulk Price / Chair
+                    </label>
+                    <input
+                      type="text"
+                      value={bulkPrice}
+                      onChange={(e) => setBulkPrice(e.target.value)}
+                      placeholder="e.g. ₹6,999"
+                      className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3 py-2.5 rounded-md outline-none transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-700 mb-1">
+                      Min. Quantity
+                    </label>
+                    <input
+                      type="number"
+                      min="2"
+                      value={minBulkQty}
+                      onChange={(e) => setMinBulkQty(e.target.value)}
+                      placeholder="6"
+                      className="w-full bg-white border border-[#DDD7CC] focus:border-[#C9A84C] text-[#111111] text-[16px] sm:text-sm px-3 py-2.5 rounded-md outline-none transition-all"
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Error Box */}

@@ -201,8 +201,8 @@ export default function BulkImportTab({
         fd.append("category", row.category.trim());
         fd.append("description", description);
         fd.append("price", row.price.trim());
-        fd.append("amazonLink", row.amazonLink.trim() || "#");
-        fd.append("flipkartLink", row.flipkartLink.trim() || "#");
+        if (row.bulkPrice.trim())  fd.append("bulkPrice", row.bulkPrice.trim());
+        if (row.minBulkQty.trim()) fd.append("minBulkQty", row.minBulkQty.trim());
         if (row.tag) fd.append("tag", row.tag);
 
         if (row.localFile) {
@@ -510,34 +510,35 @@ export default function BulkImportTab({
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-0.5">
-                          Amazon Link
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-[#7C5E14] mb-0.5">
+                          Wholesale Price <span className="font-normal text-stone-400">(optional)</span>
                         </label>
                         <input
-                          type="url"
+                          type="text"
                           disabled={isDone}
-                          value={row.amazonLink}
+                          value={row.bulkPrice}
                           onChange={(e) =>
-                            updateRow(row.tempId, { amazonLink: e.target.value })
+                            updateRow(row.tempId, { bulkPrice: e.target.value })
                           }
-                          placeholder="https://www.amazon.in/dp/..."
-                          className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] text-[16px] sm:text-xs px-2.5 py-2 rounded outline-none"
+                          placeholder="₹6,999"
+                          className="w-full bg-[#FAF5E8] border border-[#E2D3AA] focus:border-[#C9A84C] text-[16px] sm:text-xs px-2.5 py-2 rounded outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-0.5">
-                          Flipkart Link <span className="font-normal">(optional)</span>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-[#7C5E14] mb-0.5">
+                          Min. Bulk Qty
                         </label>
                         <input
-                          type="url"
+                          type="number"
+                          min="2"
                           disabled={isDone}
-                          value={row.flipkartLink}
+                          value={row.minBulkQty}
                           onChange={(e) =>
-                            updateRow(row.tempId, { flipkartLink: e.target.value })
+                            updateRow(row.tempId, { minBulkQty: e.target.value })
                           }
-                          placeholder="https://www.flipkart.com/..."
-                          className="w-full bg-[#FAF7F2] border border-[#DDD7CC] focus:border-[#C9A84C] text-[16px] sm:text-xs px-2.5 py-2 rounded outline-none"
+                          placeholder="6"
+                          className="w-full bg-[#FAF5E8] border border-[#E2D3AA] focus:border-[#C9A84C] text-[16px] sm:text-xs px-2.5 py-2 rounded outline-none"
                         />
                       </div>
 

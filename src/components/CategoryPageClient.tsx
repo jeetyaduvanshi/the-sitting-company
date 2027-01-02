@@ -11,15 +11,14 @@ import FloatingElements from "@/components/FloatingElements";
 import type { SerializedProduct } from "@/lib/catalog";
 import {
   trackViewContent,
-  trackAmazonClick,
-  trackFlipkartClick,
   trackWhatsAppClick,
 } from "@/lib/metaPixel";
 
-function isValidHttpUrl(url?: string): boolean {
-  if (!url) return false;
-  const trimmed = url.trim();
-  return trimmed !== "" && trimmed !== "#" && /^https?:\/\//i.test(trimmed);
+function formatINR(value?: string): string {
+  if (!value) return "";
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "0" || trimmed === "₹0") return "";
+  return trimmed.startsWith("₹") ? trimmed : `₹${trimmed}`;
 }
 
 type Product = SerializedProduct;
@@ -59,18 +58,25 @@ function TagBadge({ tag }: { tag: string }) {
   );
 }
 
-// ─── Product Card (Compact E-Commerce Format) ─────────────────────────────────
+// ─── Product Card (Compact E-Commerce Format — Retail & Wholesale) ────────────
 function ProductCard({
   product,
   priority = false,
-  onAmazonClick,
-  onFlipkartClick,
 }: {
   product: Product;
   priority?: boolean;
-  onAmazonClick: () => void;
-  onFlipkartClick: () => void;
 }) {
+  const retailPrice = formatINR(product.price);
+  const wholesalePrice = formatINR(product.bulkPrice);
+  const minQty = product.minBulkQty?.trim() || "6";
+  const whatsappText = [
+    `Hello, I am interested in ${product.name} (${product.category}).`,
+    retailPrice ? `Retail Price: ${retailPrice}` : "",
+    wholesalePrice ? `Wholesale Rate: ${wholesalePrice}/chair (Min. ${minQty} pcs)` : "",
+    "Please share more details.",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
@@ -120,19 +126,19 @@ function ProductCard({
           {product.name}
         </h3>
 
-        {/* Price if present */}
-        {product.price && product.price !== "0" && product.price !== "₹0" && (
-          <p
-            style={{
-              fontSize: "0.95rem",
-              fontWeight: 800,
-              color: "var(--ink)",
-              marginBottom: "0.4rem",
-            }}
-          >
-            {product.price.startsWith("₹") ? product.price : `₹${product.price}`}
-          </p>
-        )}
+        {/* Price & Wholesale Rate */}
+        <div style={{ marginBottom: "0.55rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+          {retailPrice && (
+            <div style={{ display: "flex", alignItems: "baseline", gap: "0.4rem" }}>
+              <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--ink)" }}>
+                {retailPrice}
+              </span>
+              <span style={{ fontSize: "0.68rem", fontWeight: 600, color: "var(--muted)" }}>
+                / chair
+              </span>
+            </div>
+          )}
+        </div>
 
         {/* Description (compact 2-line clamp) */}
         <p
@@ -151,112 +157,100 @@ function ProductCard({
           {product.description}
         </p>
 
-        {/* Compact Bulk Note (Clickable straight to Bulk Order form) */}
+        {/* Highlighted Wholesale / Bulk Rate Box */}
         <Link
           href="/#bulk-orders"
           style={{
-            display: "block",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.4rem",
             marginBottom: "0.75rem",
-            padding: "0.4rem 0.65rem",
-            border: "1px solid var(--border)",
-            borderRadius: "3px",
-            background: "var(--cream)",
+            padding: "0.48rem 0.65rem",
+            border: "1px solid rgba(201,168,76,0.45)",
+            borderRadius: "4px",
+            background: "#FAF5E8",
             textDecoration: "none",
           }}
         >
-          <p style={{ fontSize: "0.72rem", color: "#555", lineHeight: 1.35 }}>
-            📦 <strong style={{ color: "var(--ink)" }}>Bulk Orders (6+)</strong> — Special pricing →
-          </p>
+          {wholesalePrice ? (
+            <>
+              <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "#7C5E14" }}>
+                Wholesale: {wholesalePrice}
+                <span style={{ fontWeight: 600 }}>/chair</span>
+              </span>
+              <span
+                style={{
+                  fontSize: "0.65rem",
+                  fontWeight: 700,
+                  color: "#fff",
+                  background: "#111111",
+                  padding: "0.15rem 0.45rem",
+                  borderRadius: "3px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Min. {minQty} pcs
+              </span>
+            </>
+          ) : (
+            <span style={{ fontSize: "0.72rem", color: "#6E5412", fontWeight: 600, lineHeight: 1.35 }}>
+              Wholesale Rate (Min. {minQty}+ pcs) — Enquire →
+            </span>
+          )}
         </Link>
 
-        {/* Buy Buttons (Only show valid links — never dead '#' links) */}
+        {/* Direct Order / Enquiry Buttons (No Amazon/Flipkart Links) */}
         <div style={{ display: "flex", gap: "0.5rem", marginTop: "auto" }}>
-          {isValidHttpUrl(product.amazonLink) && (
-            <a
-              href={product.amazonLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onAmazonClick}
-              style={{
-                flex: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "0.55rem",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                background: "#FF9900",
-                color: "#000",
-                borderRadius: "3px",
-                textDecoration: "none",
-                transition: "opacity 0.2s ease",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-            >
-              Amazon
-            </a>
-          )}
-          {isValidHttpUrl(product.flipkartLink) && (
-            <a
-              href={product.flipkartLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onFlipkartClick}
-              style={{
-                flex: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "0.55rem",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                background: "#2874F0",
-                color: "#fff",
-                borderRadius: "3px",
-                textDecoration: "none",
-                transition: "opacity 0.2s ease",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-            >
-              Flipkart
-            </a>
-          )}
-          {!isValidHttpUrl(product.amazonLink) && !isValidHttpUrl(product.flipkartLink) && (
-            <a
-              href={`https://wa.me/919718375640?text=${encodeURIComponent(
-                `Hello, I am interested in ${product.name} (${product.category}) from The Sitting Company.`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={trackWhatsAppClick}
-              style={{
-                flex: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "0.55rem",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                background: "#25D366",
-                color: "#fff",
-                borderRadius: "3px",
-                textDecoration: "none",
-                transition: "opacity 0.2s ease",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-            >
-              Enquire on WhatsApp
-            </a>
-          )}
+          <a
+            href={`https://wa.me/919718375640?text=${encodeURIComponent(whatsappText)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={trackWhatsAppClick}
+            style={{
+              flex: 1.35,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "0.58rem 0.5rem",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              letterSpacing: "0.05em",
+              textTransform: "uppercase",
+              background: "#25D366",
+              color: "#fff",
+              borderRadius: "3px",
+              textDecoration: "none",
+              transition: "opacity 0.2s ease",
+              whiteSpace: "nowrap",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.88")}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+          >
+            Order on WhatsApp
+          </a>
+          <Link
+            href="/#bulk-orders"
+            style={{
+              flex: 0.9,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "0.58rem 0.4rem",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              letterSpacing: "0.05em",
+              textTransform: "uppercase",
+              background: "#111111",
+              color: "#fff",
+              borderRadius: "3px",
+              textDecoration: "none",
+              transition: "opacity 0.2s ease",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Bulk Order
+          </Link>
         </div>
       </div>
 
@@ -508,8 +502,6 @@ export default function CategoryPageClient({
                   key={product.id}
                   product={product}
                   priority={index < 4}
-                  onAmazonClick={() => trackAmazonClick(String(product.id), product.name)}
-                  onFlipkartClick={() => trackFlipkartClick(String(product.id), product.name)}
                 />
               ))}
             </motion.div>

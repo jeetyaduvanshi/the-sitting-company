@@ -42,22 +42,9 @@ export default function Footer() {
             <p className="tsc-footer__col-title">Company</p>
             <nav className="tsc-footer__links">
               <Link href="/#about">About Us</Link>
-              <Link href="/#bulk-orders">Bulk Orders</Link>
+              <Link href="/#bulk-orders">Bulk / Wholesale Orders</Link>
               <Link href="/#testimonials">Reviews</Link>
-              <a
-                href="https://www.amazon.in/s?k=THE+SITTING+COMPANY"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Shop on Amazon ↗
-              </a>
-              <a
-                href="https://www.flipkart.com/search?q=the+sitting+company"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Shop on Flipkart ↗
-              </a>
+              <Link href="/most-loved-chairs">Most Loved Chairs</Link>
             </nav>
           </div>
 

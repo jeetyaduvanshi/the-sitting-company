@@ -30,14 +30,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `https://thesittingcompany.com/category/${slug}`;
 
   return {
-    title: `${categoryName} Online India | Buy on Amazon & Flipkart | The Sitting Company`,
-    description: `Shop ${categoryName.toLowerCase()} from The Sitting Company. Buy directly on Amazon & Flipkart or request bulk orders (6+ chairs) at wholesale pricing with PAN India delivery.`,
+    title: `${categoryName} Online India | Retail & Wholesale Rates | The Sitting Company`,
+    description: `Explore ${categoryName.toLowerCase()} with retail & wholesale bulk rates from The Sitting Company. Direct WhatsApp orders & PAN India delivery for bulk orders (6+ chairs).`,
     alternates: {
       canonical: url,
     },
     openGraph: {
       title: `${categoryName} | The Sitting Company`,
-      description: `Explore ${categoryName.toLowerCase()} — buy on Amazon & Flipkart or order 6+ chairs in bulk across India.`,
+      description: `Explore ${categoryName.toLowerCase()} — retail & wholesale rates with direct PAN India delivery.`,
       url,
       type: "website",
     },
@@ -79,12 +79,6 @@ export default async function CategoryPage({ params }: Props) {
           numberOfItems: initialProducts.length,
           itemListElement: initialProducts.map((p, i) => {
             const numericPrice = parsePriceNumber(p.price);
-            const offerUrl =
-              p.amazonLink && p.amazonLink !== "#"
-                ? p.amazonLink
-                : p.flipkartLink && p.flipkartLink !== "#"
-                ? p.flipkartLink
-                : pageUrl;
             return {
               "@type": "ListItem",
               position: i + 1,
@@ -105,7 +99,7 @@ export default async function CategoryPage({ params }: Props) {
                         priceCurrency: "INR",
                         price: numericPrice,
                         availability: "https://schema.org/InStock",
-                        url: offerUrl,
+                        url: pageUrl,
                       },
                     }
                   : {}),
